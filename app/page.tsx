@@ -1,6 +1,7 @@
 'use client';
 
 import PhotoCarousel from '@/components/PhotoCarousel';
+import { assetPath } from '@/lib/assetPath';
 import { photoWorks } from '@/lib/data';
 import { useT } from '@/lib/useT';
 import Link from 'next/link';
@@ -56,6 +57,45 @@ export default function Home() {
             >
               {t('home.viewPrints')}
             </Link>
+          </div>
+        </div>
+
+        {/* Android App */}
+        <div className="border-t border-charcoal/10 pt-16 md:pt-24 mt-24">
+          <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+            <div>
+              <h2 className="text-3xl font-bold text-charcoal mb-6">{t('home.appTitle')}</h2>
+              <p className="text-charcoal/70 mb-8 leading-relaxed">
+                {t('home.appDesc')}
+              </p>
+              <Link
+                href="/app"
+                className="inline-block px-6 py-3 bg-charcoal text-warm-white hover:bg-charcoal/90 transition-colors font-medium"
+              >
+                {t('home.appCta')}
+              </Link>
+            </div>
+            <div className="max-w-xs w-full mx-auto">
+              <video
+                src={assetPath('/images/app/demo.mp4')}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full rounded border border-charcoal/10"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-4 max-w-md mx-auto mt-12">
+            {['live-camera', 'gallery', 'photo-viewer'].map((name) => (
+              <img
+                key={name}
+                src={assetPath(`/images/app/${name}.webp`)}
+                alt={t('home.appAlt')}
+                loading="lazy"
+                className="w-full rounded border border-charcoal/10"
+              />
+            ))}
           </div>
         </div>
 
