@@ -7,6 +7,7 @@ const baseUrl = "https://pierrebanwarth.com";
 const pages = [
     "/",
     "/about",
+    "/app",
     "/apparatus",
     "/cartels",
     "/contact",

@@ -33,6 +33,9 @@ export default function Header() {
                         <Link href="/apparatus" className="text-sm text-charcoal hover:text-charcoal/60 transition-colors">
                             {t('nav.apparatus')}
                         </Link>
+                        <Link href="/app" className="text-sm text-charcoal hover:text-charcoal/60 transition-colors">
+                            {t('nav.app')}
+                        </Link>
                         <Link href="/about" className="text-sm text-charcoal hover:text-charcoal/60 transition-colors">
                             {t('nav.about')}
                         </Link>
@@ -89,6 +92,9 @@ export default function Header() {
                         </Link>
                         <Link href="/apparatus" className="block text-charcoal hover:text-charcoal/60 transition-colors">
                             {t('nav.apparatus')}
+                        </Link>
+                        <Link href="/app" className="block text-charcoal hover:text-charcoal/60 transition-colors">
+                            {t('nav.app')}
                         </Link>
                         <Link href="/about" className="block text-charcoal hover:text-charcoal/60 transition-colors">
                             {t('nav.about')}
