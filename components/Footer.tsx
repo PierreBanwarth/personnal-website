@@ -43,6 +43,12 @@ export default function Footer() {
                             {t('footer.cyanotypes')}<br />
                             <span className="text-sm font-semibold text-warm-white">Thierry Chabanis</span>
                         </p>
+                        <a
+                            href="/presentation/"
+                            className="inline-block text-sm text-warm-white hover:text-warm-white/70 transition-colors"
+                        >
+                            {t('footer.presentation')}
+                        </a>
                     </div>
                 </div>
 
