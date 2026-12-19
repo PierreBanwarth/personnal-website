@@ -8,7 +8,10 @@ Sources recherchees, dans l'ordre :
   2. ~/Downloads/collector.sqlite3
   3. --db <chemin>
 
-Usage : python tools/extract_telemetry.py [--db chemin]
+Usage : python tools/extract_telemetry.py [--db chemin] [--out chemin]
+
+Dans ce depot, le deck vit dans public/presentation/ ; le pipeline CI
+appelle le script avec --out public/presentation/js/telemetry.js.
 """
 import json
 import os
@@ -19,12 +22,24 @@ from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRES = os.path.dirname(HERE)
-OUT = os.path.join(PRES, "js", "telemetry.js")
+
+
+def _arg(name):
+    """Valeur apres une option de la ligne de commande, ou None."""
+    if name in sys.argv:
+        i = sys.argv.index(name)
+        if i + 1 < len(sys.argv):
+            return sys.argv[i + 1]
+    return None
+
+
+OUT = _arg("--out") or os.path.join(PRES, "js", "telemetry.js")
 
 
 def find_db():
-    if len(sys.argv) > 2 and sys.argv[sys.argv.index("--db") + 1:]:
-        return sys.argv[sys.argv.index("--db") + 1]
+    db = _arg("--db")
+    if db:
+        return db
     candidates = [
         os.path.join(PRES, "img", "photos_raw", "collector.sqlite3"),
         os.path.join(os.path.expanduser("~"), "Downloads", "collector.sqlite3"),

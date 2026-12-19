@@ -592,7 +592,7 @@
       <div class="card tcard">
         <h3 data-en="Activity per hour">Activité par heure</h3>
         <div class="tchart" id="t-spark"></div>
-        <p class="tcap" id="t-period" data-en="December 17–18, 2026 beta. Torch on for 12 photos out of 375, front lens used 128 times: real usage settles UI debates.">Bêta des 17–18 décembre 2026. Torche allumée sur 12 photos sur 375, lentille avant utilisée 128 fois : l'usage réel tranche les débats d'UI.</p>
+        <p class="tcap" id="t-period" data-en="Period: <strong id=&quot;t-period-dates&quot;>–</strong>. Torch on for 12 photos out of 375, front lens used 128 times: real usage settles UI debates.">Période : <strong id="t-period-dates">–</strong>. Torche allumée sur 12 photos sur 375, lentille avant utilisée 128 fois : l'usage réel tranche les débats d'UI.</p>
       </div>
     </div>
   </div>
@@ -1106,6 +1106,8 @@
                                 format: function (v, i) { return i * 16; } });
     document.getElementById("t-mean").textContent = t.photos.mean_avg;
     document.getElementById("t-p50").textContent = t.photos.mean_p50;
+    var dates = document.getElementById("t-period-dates");
+    if (dates) dates.textContent = t.period.first + " → " + t.period.last;
     var palByName = {};
     PALS.forEach(function (p) { palByName[p.n] = p; });
     GBCharts.palbars(document.getElementById("t-pals"), {

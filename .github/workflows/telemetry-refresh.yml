@@ -1,0 +1,51 @@
+name: Refresh presentation telemetry
+
+# Regenerates public/presentation/js/telemetry.js from the self-hosted
+# collector (GET /admin/export/database, HTTP Basic auth), then commits the
+# result. The push itself triggers deploy.yml, so the deck on GitHub Pages
+# always shows the latest aggregates.
+#
+# Requires the repository secret: GBCAM_ADMIN_PASSWORD
+# (Settings → Secrets and variables → Actions).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1' # Mondays 05:17 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download collector database
+        env:
+          GBCAM_ADMIN_PASSWORD: ${{ secrets.GBCAM_ADMIN_PASSWORD }}
+        run: |
+          curl -fSs --max-time 120 \
+            -u "admin:${GBCAM_ADMIN_PASSWORD}" \
+            -o collector.sqlite3 \
+            https://gbcam.pierrebanwarth.com/admin/export/database
+
+      - name: Regenerate telemetry.js
+        run: |
+          python3 tools/presentation/tools/extract_telemetry.py \
+            --db collector.sqlite3 \
+            --out public/presentation/js/telemetry.js
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/presentation/js/telemetry.js
+          if git diff --cached --quiet; then
+            echo "No telemetry change since the last run."
+            exit 0
+          fi
+          git commit -m "chore(presentation): refresh telemetry from the collector"
+          git push
