@@ -50,7 +50,7 @@ website/
 │   ├── cyanotypes/         # Print images
 │   └── sources/            # Source images
 ├── QUICK_START.md           # Quick reference
-├── BUILD_SUMMARY.md         # Build overview
+├── docs/reports/           # One-off analysis reports (frozen snapshots)
 ├── PORTFOLIO_README.md       # Complete guide
 ├── DATA_STRUCTURE.md        # Data format guide
 ├── DEPLOYMENT_GUIDE.md      # Hosting options
@@ -69,7 +69,7 @@ Four comprehensive guides are included:
 - Adding content quickly
 - Key files reference
 
-### 2. **[BUILD_SUMMARY.md](./BUILD_SUMMARY.md)** — Project overview
+### 2. **[BUILD_SUMMARY.md](./docs/reports/BUILD_SUMMARY.md)** — Project overview (frozen 2026-10 snapshot, see docs/reports/)
 - What was built
 - Technical details
 - Feature list
