@@ -6,9 +6,9 @@ qui raconte le developpement de GBCamera Android Manager avec un agent Mistral.
 ## Consulter le deck
 
 - En local : double-clic sur `index.html` (aucun serveur requis).
-- En ligne : https://pierrebanwarth.github.io/GBCamera-Android-Manager/
-  (publiee par le workflow GitHub Pages `.github/workflows/presentation-pages.yml`,
-  qui deploie le contenu de `presentation/`).
+- En ligne : https://pierrebanwarth.com/presentation/
+  (publiee par le workflow `.github/workflows/deploy.yml` du depot website,
+  qui deploie le site Next.js complet, `public/` inclus, sur GitHub Pages).
 
 ## Raccourcis clavier
 
@@ -37,9 +37,14 @@ qui raconte le developpement de GBCamera Android Manager avec un agent Mistral.
   affiche ces vraies donnees via `js/gbcharts.js`.
 - `tools/make_icon_kit.py` : regenere le kit d'icones Y2 (icone Android, favicons
   du site, icone du deck `img/icon-512.png`).
+- `tools/sync_deck_palettes.py` : regenere `js/palettes.js` (le `var PALS` du
+  deck) depuis la source de verite gbcamera-design
+  (`palettes/palettes.json`, telecharge ou lu via `--json`). Le workflow
+  `.github/workflows/sync-deck-palettes.yml` l'execute chaque semaine et
+  commit le resultat si le fichier change.
 
-Les scripts necessitent Python avec Pillow et adb (sauf `extract_telemetry.py`,
-Python standard suffit).
+Les scripts necessitent Python avec Pillow et adb (sauf `extract_telemetry.py`
+et `sync_deck_palettes.py`, Python standard suffit).
 
 - `js/gbcharts.js` : lib de graphiques SVG zero dependance (histogramme, barres,
   sparkline, palettes). Les couleurs passent par les variables CSS du theme :

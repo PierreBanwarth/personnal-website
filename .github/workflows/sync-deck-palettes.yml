@@ -1,0 +1,40 @@
+name: Sync deck palettes
+
+# Regenerates public/presentation/js/palettes.js from the source of truth
+# gbcamera-design (palettes/palettes.json), then commits the result if it
+# changed. The push itself triggers deploy.yml, so the deck on GitHub Pages
+# always shows the palette names current in the app.
+#
+# No secret needed: the source is a public raw.githubusercontent.com URL.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 5 * * 1' # Mondays 05:45 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Regenerate palettes.js
+        run: |
+          python3 tools/presentation/tools/sync_deck_palettes.py \
+            --out public/presentation/js/palettes.js
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/presentation/js/palettes.js
+          if git diff --cached --quiet; then
+            echo "No palette change since the last run."
+            exit 0
+          fi
+          git commit -m "chore(presentation): sync deck palettes from gbcamera-design"
+          git push
