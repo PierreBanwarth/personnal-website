@@ -1,12 +1,15 @@
 name: Refresh presentation telemetry
 
 # Regenerates public/presentation/js/telemetry.js from the self-hosted
-# collector (GET /admin/export/database, HTTP Basic auth), then commits the
-# result. The push itself triggers deploy.yml, so the deck on GitHub Pages
-# always shows the latest aggregates.
+# collector (GET /admin/export/database), then commits the result. The
+# push itself triggers deploy.yml, so the deck on GitHub Pages always
+# shows the latest aggregates.
 #
-# Requires the repository secret: GBCAM_ADMIN_PASSWORD
-# (Settings → Secrets and variables → Actions).
+# Auth: prefer the read-only EXPORT_TOKEN secret (Bearer) — it grants
+# only the database export on the collector. Falls back to
+# GBCAM_ADMIN_PASSWORD (Basic) while the token is not configured.
+# Setup for the token: collector env GBCAM_EXPORT_TOKEN (see the
+# gbcamera-telemetry repo deploy docs) + secret EXPORT_TOKEN here.
 
 on:
   workflow_dispatch:
@@ -25,12 +28,21 @@ jobs:
 
       - name: Download collector database
         env:
+          EXPORT_TOKEN: ${{ secrets.EXPORT_TOKEN }}
           GBCAM_ADMIN_PASSWORD: ${{ secrets.GBCAM_ADMIN_PASSWORD }}
         run: |
-          curl -fSs --max-time 120 \
-            -u "admin:${GBCAM_ADMIN_PASSWORD}" \
-            -o collector.sqlite3 \
-            https://gbcam.pierrebanwarth.com/admin/export/database
+          url="https://gbcam.pierrebanwarth.com/admin/export/database"
+          if [[ -n "$EXPORT_TOKEN" ]]; then
+            echo "Using the read-only export token."
+            curl -fSs --max-time 120 \
+              -H "Authorization: Bearer ${EXPORT_TOKEN}" \
+              -o collector.sqlite3 "$url"
+          else
+            echo "::warning::EXPORT_TOKEN secret not set — falling back to the admin password. Set GBCAM_EXPORT_TOKEN on the collector and EXPORT_TOKEN here to use the read-only token."
+            curl -fSs --max-time 120 \
+              -u "admin:${GBCAM_ADMIN_PASSWORD}" \
+              -o collector.sqlite3 "$url"
+          fi
 
       - name: Regenerate telemetry.js
         run: |
