@@ -1131,6 +1131,8 @@
   /* ---- Langue : même système que le site (localStorage "language", défaut "en") ---- */
   var curLang = (function () {
     try {
+      var q = (location.search || "").match(/[?&]lang=(fr|en)/);
+      if (q) return q[1];
       var saved = localStorage.getItem("language");
       return saved === "fr" || saved === "en" ? saved : "en";
     } catch (e) { return "en"; }
