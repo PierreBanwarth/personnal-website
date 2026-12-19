@@ -593,11 +593,11 @@
       <div class="card tcard">
         <h3 data-en="Activity per hour">Activité par heure</h3>
         <div class="tchart" id="t-spark"></div>
-        <p class="tcap" id="t-period" data-en="Period: <strong id=&quot;t-period-dates&quot;>–</strong>. Torch on for 12 photos out of 375, front lens used 128 times: real usage settles UI debates.">Période : <strong id="t-period-dates">–</strong>. Torche allumée sur 12 photos sur 375, lentille avant utilisée 128 fois : l'usage réel tranche les débats d'UI.</p>
+        <p class="tcap" id="t-period" data-en="Period: <strong id=&quot;t-period-dates&quot;>–</strong>. Torch on for <strong id=&quot;t-torch&quot;>–</strong> photos out of <strong id=&quot;t-photos&quot;>–</strong>, front lens used <strong id=&quot;t-front&quot;>–</strong> times: real usage settles UI debates.">Période : <strong id="t-period-dates">–</strong>. Torche allumée sur <strong id="t-torch">–</strong> photos sur <strong id="t-photos">–</strong>, lentille avant utilisée <strong id="t-front">–</strong> fois : l'usage réel tranche les débats d'UI.</p>
       </div>
     </div>
   </div>
-  <aside class="notes-src" data-en="100% real-data slide: export of the collector database (/admin/export/database), aggregates extracted by tools/extract_telemetry.py, rendered by js/gbcharts.js — the same chart library as the admin pages, in SVG, re-skinned by the palette selector. Key numbers: 375 photos, 1788 events, 10 installations, 6 versions in 2 days. The back/front ratio (7.93 vs 4.01) is the concrete example of a technical decision made from measurement, not intuition.">Slide 100 % données réelles : export de la base du collecteur (/admin/export/database), agrégats extraits par tools/extract_telemetry.py et rendus par js/gbcharts.js — la même lib de graphiques que les pages admin, en SVG, re-skinnée par le sélecteur de palettes. Chiffres clés : 375 photos, 1788 événements, 10 installations, 6 versions en 2 jours. Le ratio arrière/avant (7,93 contre 4,01) est l'exemple concret d'une décision technique prise sur mesure et non sur intuition.</aside>
+  <aside class="notes-src" data-en="100% real-data slide: export of the collector database (/admin/export/database), aggregates extracted by tools/extract_telemetry.py, rendered by js/gbcharts.js — the same chart library as the admin pages, in SVG, re-skinned by the palette selector. Key numbers: <span id=&quot;t-note-photos&quot;>–</span> photos, <span id=&quot;t-note-events&quot;>–</span> events, <span id=&quot;t-note-installs&quot;>–</span> installations, <span id=&quot;t-note-versions&quot;>–</span> versions in <span id=&quot;t-note-days&quot;>–</span> days. The back/front ratio (<span id=&quot;t-note-back&quot;>–</span> vs <span id=&quot;t-note-front&quot;>–</span>) is the concrete example of a technical decision made from measurement, not intuition.">Slide 100 % données réelles : export de la base du collecteur (/admin/export/database), agrégats extraits par tools/extract_telemetry.py et rendus par js/gbcharts.js — la même lib de graphiques que les pages admin, en SVG, re-skinnée par le sélecteur de palettes. Chiffres clés : <span id="t-note-photos">–</span> photos, <span id="t-note-events">–</span> événements, <span id="t-note-installs">–</span> installations, <span id="t-note-versions">–</span> versions en <span id="t-note-days">–</span> jours. Le ratio arrière/avant (<span id="t-note-back">–</span> contre <span id="t-note-front">–</span>) est l'exemple concret d'une décision technique prise sur mesure et non sur intuition.</aside>
 </section>
 
 <!-- ============ 11b. ANALYSE D'IMAGES (page admin Photo analysis) ============ -->
@@ -609,7 +609,7 @@
       <div class="card tcard">
         <h3 data-en="The mix of the 4 sensor values">Le mélange des 4 valeurs du capteur</h3>
         <div id="pa-vals"></div>
-        <p class="tcap" data-en="Share of the four Game Boy tones across all analyzed photos — 49 % black pixels: the sensor's real regime. The bars keep the active palette's colors.">Part des quatre tons Game Boy sur toutes les photos analysées — 49 % de pixels noirs : le vrai régime du capteur. Les barres suivent les couleurs de la palette active.</p>
+        <p class="tcap" data-en="Share of the four Game Boy tones across all analyzed photos — <strong id=&quot;pa-black&quot;>–</strong>% black pixels: the sensor's real regime. The bars keep the active palette's colors.">Part des quatre tons Game Boy sur toutes les photos analysées — <strong id="pa-black">–</strong> % de pixels noirs : le vrai régime du capteur. Les barres suivent les couleurs de la palette active.</p>
       </div>
       <div class="bigstat compact">
         <div class="stat"><div class="n" id="pa-mean">–</div><div class="l" data-en="mean brightness (0–255)">luminosité moyenne (0–255)</div></div>
@@ -1029,6 +1029,29 @@
     en: { stats: ["photos captured", "events", "installations", "versions seen"], back: "Back", front: "Front", tones: ["White", "Light", "Dark", "Black"] }
   };
 
+  /* ---- Chiffres du deck : remplis depuis js/telemetry.js, jamais en dur ---- */
+  function setTxt(id, v) {
+    var e = document.getElementById(id);
+    if (e && v != null) { e.textContent = v; }
+  }
+  function fillTelemetryTexts() {
+    if (typeof TELEMETRY === "undefined") { return; }
+    var t = TELEMETRY, torch = t.photos.torch || {}, lens = t.photos.lens || {},
+        rb = t.photos.ratio_by_lens || {};
+    setTxt("t-torch", torch.on);
+    setTxt("t-photos", t.totals.photos);
+    setTxt("t-front", lens.front);
+    setTxt("pa-black", t.photos.vals_avg_pct && t.photos.vals_avg_pct[3]);
+    setTxt("t-note-photos", t.totals.photos);
+    setTxt("t-note-events", t.totals.events);
+    setTxt("t-note-installs", t.totals.installs);
+    setTxt("t-note-versions", t.totals.versions);
+    setTxt("t-note-days", Math.round(
+      (new Date(t.period.last) - new Date(t.period.first)) / 86400000));
+    setTxt("t-note-back", rb.back && rb.back.avg.toFixed(2));
+    setTxt("t-note-front", rb.front && rb.front.avg.toFixed(2));
+  }
+
   /* ---- Tableau de bord : vraie télémétrie (js/telemetry.js via GBCharts) ---- */
   var dashDrawn = false;
   function drawDash() {
@@ -1166,6 +1189,7 @@
         el.setAttribute("alt", el.dataset.frAlt);
       }
     });
+    fillTelemetryTexts();
     var pb = document.getElementById("palbtn");
     if (pb) {
       if (lang === "en") {

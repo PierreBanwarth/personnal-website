@@ -1,9 +1,17 @@
-/* GBCharts — graphiques Game Boy en SVG, zero dependance.
-   Lib commune : le deck de presentation et les pages admin du collecteur
-   peuvent la charger telle quelle. Aucune couleur en dur : tout passe par
-   les variables CSS du theme, changer de palette re-skinne les graphiques
-   sans les redessiner. */
+// GÉNÉRÉ par tools/presentation/tools/sync_deck_gbcharts.py depuis
+// https://raw.githubusercontent.com/PierreBanwarth/gbcamera-design/main/lib/gbcharts.js
+// Source de vérité : gbcamera-design/lib/gbcharts.js (module ESM).
+// Ne pas éditer à la main : relancer le script ou le workflow
+// .github/workflows/sync-deck-palettes.yml.
 var GBCharts = (function () {
+  /* GBCharts — graphiques Game Boy en SVG, zéro dépendance.
+     Source de vérité de la lib : ce fichier ESM (gbcamera-design). Le deck de
+     présentation (repo website) charge une copie JS classique générée par
+     tools/presentation/tools/sync_deck_gbcharts.py — ne pas éditer la copie.
+     Lib commune : le deck de présentation et les pages admin du collecteur
+     peuvent la charger telle quelle. Aucune couleur en dur : tout passe par
+     les variables CSS du thème, changer de palette re-skinne les graphiques
+     sans les redessiner. */
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
 
@@ -19,7 +27,7 @@ var GBCharts = (function () {
     return w > 0 ? w : fallback;
   }
 
-  /* Histogramme a barres verticales.
+  /* Histogramme à barres verticales.
      opts: { values: [n], height, format(v,i), labelEvery, showAxis } */
   function histogram(container, opts) {
     opts = opts || {};
@@ -59,7 +67,7 @@ var GBCharts = (function () {
     return svg;
   }
 
-  /* Barres horizontales categorielles.
+  /* Barres horizontales catégorielles.
      opts: { items: [{label, value, color, note}], max, format(v), barH } */
   function hbars(container, opts) {
     opts = opts || {};
@@ -92,7 +100,7 @@ var GBCharts = (function () {
     return svg;
   }
 
-  /* Sparkline (activite dans le temps).
+  /* Sparkline (activité dans le temps).
      opts: { values: [n], height, from, to } */
   function sparkline(container, opts) {
     opts = opts || {};
@@ -153,6 +161,6 @@ var GBCharts = (function () {
       container.appendChild(row);
     });
   }
-
-  return { histogram: histogram, hbars: hbars, sparkline: sparkline, palbars: palbars };
+  return { histogram: histogram, hbars: hbars,
+                          sparkline: sparkline, palbars: palbars };
 })();

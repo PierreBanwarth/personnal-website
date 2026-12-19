@@ -42,11 +42,16 @@ qui raconte le developpement de GBCamera Android Manager avec un agent Mistral.
   (`palettes/palettes.json`, telecharge ou lu via `--json`). Le workflow
   `.github/workflows/sync-deck-palettes.yml` l'execute chaque semaine et
   commit le resultat si le fichier change.
+- `tools/sync_deck_gbcharts.py` : regenere `js/gbcharts.js` (le `var GBCharts`
+  du deck, JS classique) depuis la source de verite gbcamera-design
+  (`lib/gbcharts.js`, module ESM, telecharge ou lu via `--src`). Synchronise
+  par le meme workflow `sync-deck-palettes.yml`.
 
-Les scripts necessitent Python avec Pillow et adb (sauf `extract_telemetry.py`
-et `sync_deck_palettes.py`, Python standard suffit).
+Les scripts necessitent Python avec Pillow et adb (sauf `extract_telemetry.py`,
+`sync_deck_palettes.py` et `sync_deck_gbcharts.py`, Python standard suffit).
 
 - `js/gbcharts.js` : lib de graphiques SVG zero dependance (histogramme, barres,
-  sparkline, palettes). Les couleurs passent par les variables CSS du theme :
-  changer de palette re-skinne les graphiques. Concue pour etre reutilisee par
-  les pages admin du collecteur.
+  sparkline, palettes). Generee (ne pas editer a la main) depuis
+  gbcamera-design `lib/gbcharts.js`. Les couleurs passent par les variables CSS
+  du theme : changer de palette re-skinne les graphiques. Concue pour etre
+  reutilisee par les pages admin du collecteur.
