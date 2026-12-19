@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game Boy Camera + Agents — Retour d'expérience Mistral</title>
+<title>Game Boy Camera + Agents — un système agentique en boucle fermée</title>
 <link id="favlink" rel="icon" type="image/svg+xml" href="img/icon-512.png">
 <script src="img/photos.js"></script>
 <script src="js/gbcharts.js"></script>
@@ -201,25 +201,84 @@
   .gbc-plab { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px;
               color: var(--gb-light); flex: 0 0 116px; text-align: right; white-space: nowrap;
               overflow: hidden; text-overflow: ellipsis; }
+
+  /* Ecosystème : rangées de repos, schéma d'architecture, pipeline agentique */
+  .reporow { display: flex; gap: 14px; align-items: baseline; background: var(--card);
+             border: 1px solid var(--line); border-left: 4px solid var(--dmg);
+             border-radius: 8px; padding: 9px 14px; margin-bottom: 10px; }
+  .reporow code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 14px;
+                  color: var(--dmg); flex: 0 0 252px; }
+  .reporow span { font-size: 14px; line-height: 1.3; color: var(--text); }
+  .arch { position: relative; width: 1136px; height: 436px; flex: 0 0 auto; }
+  .arch svg.wires { position: absolute; left: 0; top: 0; }
+  .arch .wires .wire { stroke: var(--dmg); stroke-width: 2; fill: none; }
+  .arch .wires .dash { stroke-dasharray: 5 5; }
+  .arch .wires #ahpath { fill: var(--dmg); }
+  .arch .box { position: absolute; background: var(--card); border: 2px solid var(--line);
+               border-radius: 10px; padding: 10px 14px; }
+  .arch .box h4 { font-size: 16px; color: var(--gb-white); font-weight: 700; margin-bottom: 3px; }
+  .arch .box p { font-size: 12.5px; line-height: 1.35; color: var(--text); }
+  .arch .box.src { border-color: var(--dmg); }
+  .arch .box.mem { border-style: dashed; border-color: var(--dmg-dim); }
+  .arch .lbl { position: absolute; font-size: 12px; line-height: 1.25; color: var(--text);
+               background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+               padding: 2px 7px; white-space: nowrap; }
+  .arch .lbl b { color: var(--dmg); font-weight: 700; }
+  .arch .legend { position: absolute; background: var(--card); border: 1px solid var(--line);
+                  border-radius: 10px; padding: 12px 16px; }
+  .arch .legend h4 { font-size: 15px; color: var(--gb-white); margin-bottom: 6px; }
+  .arch .legend p { font-size: 12px; line-height: 1.4; color: var(--text); }
+  .arch .legend p b { color: var(--dmg); }
+  .pipe .step { background: var(--card); border: 1px solid var(--line);
+                border-left: 4px solid var(--dmg); border-radius: 8px;
+                padding: 6px 14px; font-size: 14.5px; line-height: 1.3; color: var(--text); }
+  .pipe .step b { color: var(--gb-white); }
+  .pipe .arr { text-align: center; color: var(--dmg); font-size: 11px; line-height: 1.1; }
+  .pipe .gate { background: none; border: 2px dashed var(--dmg); border-left-width: 2px; }
+  .pipe .gate b { color: var(--dmg); }
+
+  /* Swimlanes : une tâche en 5 couloirs × 6 étapes */
+  .lanes { display: grid; grid-template-columns: 118px repeat(6, 1fr); gap: 8px 8px; margin-top: 4px; }
+  .lanes .lh { font-size: 12.5px; color: var(--gb-dark); text-align: center; line-height: 1.25;
+               align-self: end; padding-bottom: 2px; }
+  .lanes .ln { font-size: 13px; font-weight: 700; color: var(--gb-white); background: var(--card);
+               border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center;
+               justify-content: center; text-align: center; padding: 4px 6px; }
+  .lanes .cell { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--dmg);
+                 border-radius: 8px; padding: 9px 11px; font-size: 12.5px; line-height: 1.3;
+                 color: var(--text); align-self: stretch; }
+  .lanes .cell.hum { border-left-color: var(--gb-light); }
+  .lanes .cell b { color: var(--gb-white); }
+
+  /* Matrices (autonomie, outils) */
+  .authtable { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .authtable th { font-size: 14px; color: var(--gb-white); text-align: left; font-weight: 700;
+                  padding: 8px 12px; border-bottom: 2px solid var(--dmg); }
+  .authtable td { font-size: 15px; color: var(--text); padding: 9px 12px;
+                  border-bottom: 1px solid var(--line); line-height: 1.35; }
+  .authtable td.lv { font-family: Consolas, "Cascadia Mono", monospace; color: var(--dmg);
+                     font-weight: 700; white-space: nowrap; }
+  .authtable td.yes { color: var(--dmg); font-weight: 800; text-align: center; }
+  .authtable td.no { color: var(--hint); text-align: center; }
 </style>
 </head>
 <body>
 <div id="bar"></div>
 <div id="stage"><div id="deck">
 
-<!-- ============ 0. LOGO ============ -->
+<!-- ============ 1. LOGO ============ -->
 <section class="slide" data-title="Logo">
   <div class="logobox">
     <img src="img/icon-512-square.png" alt="GBCamera Android Manager">
   </div>
 </section>
 
-<!-- ============ 1. TITRE ============ -->
+<!-- ============ 2. TITRE ============ -->
 <section class="slide" data-title="Titre">
   <div class="titlebox" style="padding-bottom:150px;">
     <div class="kicker" data-en="Feedback report">Retour d'expérience</div>
-    <h1 data-en="A Game Boy Camera,<br>an Android phone,<br>and <span class=&quot;accent&quot;>AI agents</span>">Une Game Boy Camera,<br>un téléphone Android,<br>et des <span class="accent">agents IA</span></h1>
-    <div class="sub" data-en="Building a real project with Mistral: from the 1998 sensor to the app that updates itself.">Développer un projet réel avec Mistral : du capteur de 1998 à l'application qui se met à jour toute seule.</div>
+    <h1 data-en="A Game Boy Camera,<br>5 repositories,<br>and an <span class=&quot;accent&quot;>agentic system</span> in a closed loop">Une Game Boy Camera,<br>5 dépôts,<br>et un <span class="accent">système agentique</span> en boucle fermée</h1>
+    <div class="sub" data-en="A real product built with Mistral: orchestrator, specialized agents, verified pipelines — and the human at the gates that matter.">Un produit réel développé avec Mistral : orchestrateur, agents spécialisés, pipelines vérifiés — et l'humain aux portes qui comptent.</div>
     <div class="byline" data-en="<b>Pierre Banwarth</b> — GBCamera Android Manager · @gbcameroid"><b>Pierre Banwarth</b> — GBCamera Android Manager · @gbcameroid</div>
   </div>
   <div class="qrbox">
@@ -230,17 +289,48 @@
   <aside class="notes-src" data-en="The through-line: not a lab demo, but a real project, shipped, with real users. The photos scrolling at the bottom are real Game Boy Camera photos — extracted tonight from the app database on my phone. The QR points to the latest release: the audience can install the app during the talk.">Le fil rouge : pas une démo de laboratoire, mais un projet réel, diffusé, avec de vrais utilisateurs. Les photos qui défilent en bas sont de vraies photos Game Boy Camera — extraites ce soir de la base de l'application sur mon téléphone. Le QR pointe vers la dernière release : l'audience peut installer l'app pendant le talk.</aside>
 </section>
 
-<!-- ============ 2. CONTEXTE 1998 ============ -->
-<section class="slide" data-title="1998">
-  <div class="kicker" data-en="Before — the machine">Avant — la machine</div>
-  <h2 data-en="1998: the Game Boy Camera">1998 : la Game Boy Camera</h2>
+<!-- ============ 3. LE PLAN ============ -->
+<section class="slide" data-title="Le plan">
+  <div class="kicker" data-en="The plan">Le plan</div>
+  <h2 data-en="Three acts">Trois actes</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card" style="margin-top:10px;">
+        <h3 data-en="Act 1 — The playground">Acte 1 — Le terrain</h3>
+        <p data-en="The 1998 sensor, its worldwide community, the app — and the rules of the game given to the agents: AGENTS.md, labeled confidence, verified contracts between repositories.">Le capteur de 1998, sa communauté mondiale, l'app — et les règles du jeu données aux agents : AGENTS.md, confiance étiquetée, contrats vérifiés entre les dépôts.</p>
+      </div>
+      <div class="card">
+        <h3 data-en="What you will see">Ce que vous verrez</h3>
+        <p data-en="A real photo rendered live by the slide, a self-hosted collector, a map where every arrow has been verified in the code.">Une vraie photo rendue en direct par le slide, un collecteur auto-hébergé, une carte où chaque flèche a été vérifiée dans le code.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="margin-top:10px;">
+        <h3 data-en="Act 2 — The agentic system">Acte 2 — Le système agentique</h3>
+        <p data-en="The orchestrator and its rights, the agent roster, the levels of autonomy, the tool surface — and one task told end to end, from the request in French to healthz 200.">L'orchestrateur et ses droits, le roster des agents, les niveaux d'autonomie, la surface d'outils — et une tâche racontée de bout en bout, de la demande en français au healthz 200.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="margin-top:10px;">
+        <h3 data-en="Act 3 — The proof">Acte 3 — La preuve</h3>
+        <p data-en="Real telemetry, real costs, real incidents — and the lessons to take home.">La télémétrie réelle, les coûts réels, les incidents réels — et les leçons à emporter.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes-src" data-en="Announce the map before the journey: act 1 sets the playground and the rules, act 2 is the reason this talk exists for an AI audience — the agentic system — and act 3 is the evidence. Twenty-five slides, about thirty minutes.">Annoncer la carte avant le voyage : l'acte 1 pose le terrain et les règles, l'acte 2 est la raison d'être de ce talk pour un public IA — le système agentique — et l'acte 3 est la preuve. Vingt-cinq slides, une trentaine de minutes.</aside>
+</section>
+
+<!-- ============ 4. POURQUOI CE TERRAIN ============ -->
+<section class="slide" data-title="Pourquoi ce terrain">
+  <div class="kicker" data-en="01 — The playground">01 — Le terrain</div>
+  <h2 data-en="Why this playground">Pourquoi ce terrain</h2>
   <div class="cols">
     <div class="col">
       <ul class="list">
-        <li data-en="Nintendo adds a sensor to the Game Boy: the <strong>M64282FP</strong> — 128×112 pixels, <strong>4 shades of gray</strong>.">Nintendo ajoute un capteur à la Game Boy : le <strong>M64282FP</strong> — 128×112 pixels, <strong>4 niveaux de gris</strong>.</li>
-        <li data-en="A radical constraint: no color, no zoom, a plastic lens. And 27 years later, it still fascinates.">Une contrainte radicale : pas de couleur, pas de zoom, un objectif en plastique. Et 27 ans plus tard, ça fascine toujours.</li>
-        <li data-en="The original &quot;lo-fi&quot;: grain, blur, burning highlights.">Le « lo-fi » des origines : du grain, du flou, des hautes lumières qui brûlent.</li>
-        <li data-en="A worldwide scene keeps it alive: musicians, visual artists, developers, collectors.">Une scène mondiale la fait revivre : musiciens, artistes visuels, développeurs, collectionneurs.</li>
+        <li data-en="1998: Nintendo adds the <strong>M64282FP</strong> to the Game Boy — 128×112 pixels, <strong>4 shades of gray</strong>. The original lo-fi: grain, blur — and 27 years later, a worldwide scene: musicians, visual artists, developers, collectors.">1998 : Nintendo ajoute le <strong>M64282FP</strong> à la Game Boy — 128×112 pixels, <strong>4 niveaux de gris</strong>. Le lo-fi des origines : du grain, du flou — et 27 ans plus tard, une scène mondiale : musiciens, artistes visuels, développeurs, collectionneurs.</li>
+        <li data-en="A community that keeps the sensor alive: <strong>gameboy.camera</strong>, Raphaël Boichot (PCBs, homebrew, printers), HerrZatacke, zenaro147, KuestenKeks — and <strong>Lesserkuma</strong>, author of FlashGBX, the reference tool for USB readers.">Une communauté qui fait vivre le capteur : <strong>gameboy.camera</strong>, Raphaël Boichot (PCB, homebrew, imprimantes), HerrZatacke, zenaro147, KuestenKeks — et <strong>Lesserkuma</strong>, l'auteur de FlashGBX, l'outil de référence des lecteurs USB.</li>
+        <li data-en="Me: musician, tinkerer of constraints. The Game Boy Camera as a concert camera, then cyanotypes on paper. The same approach everywhere: <strong>understand, repurpose, build</strong>.">Moi : musicien, bricoleur de contraintes. La Game Boy Camera comme appareil de concert, puis les cyanotypes sur papier. La même démarche partout : <strong>comprendre, détourner, fabriquer</strong>.</li>
+        <li data-en="The original app (Mraulio, 2023) already works: gallery, cartridge import, palettes. The 2026 goal: the 1998 sensor <strong>live</strong> on the phone, through a USB reader.">L'app d'origine (Mraulio, 2023) fonctionne déjà : galerie, import de cartouche, palettes. L'objectif 2026 : le capteur 1998 <strong>en direct</strong> sur le téléphone, via un lecteur USB.</li>
       </ul>
     </div>
     <div class="col" style="flex:0 0 430px; display:flex; flex-direction:column; justify-content:center;">
@@ -250,88 +340,11 @@
       <div class="cap" data-en="Rendered live by the presentation, in the active palette">Rendue en direct par la présentation, dans la palette active</div>
     </div>
   </div>
-  <aside class="notes-src" data-en="The context: the Game Boy Camera is a 1998 accessory, Sharp's M64282FP sensor. All the charm comes from the constraint: 4 grays, assumed grain. The photo shown is a real photo, rendered live by the slide — and it will change palettes with the theme.">La mise en contexte : la Game Boy Camera est un accessoire de 1998, le capteur M64282FP de Sharp. Tout le charme vient de la contrainte : 4 gris, un grain assumé. La photo affichée est une vraie photo, rendue en direct par le slide — et elle changera de palette avec le thème.</aside>
+  <aside class="notes-src" data-en="Three slides fused into one: the sensor, the community, the musician. What matters for the rest: the playground is constrained (4 grays, a serial protocol), alive (a worldwide scene that tests everything), and personal (concerts, cyanotypes). The photo is a real one, rendered live by the slide — it follows the active palette.">Trois slides fusionnées en une : le capteur, la communauté, le musicien. Ce qui compte pour la suite : le terrain est contraignant (4 gris, un protocole série), vivant (une scène mondiale qui teste tout), et personnel (concerts, cyanotypes). La photo est une vraie photo, rendue en direct par le slide — elle suit la palette active.</aside>
 </section>
-
-<!-- ============ 3. LA COMMUNAUTE ============ -->
-<section class="slide" data-title="La communauté">
-  <div class="kicker" data-en="Before — the people">Avant — les gens</div>
-  <h2 data-en="A community that keeps the sensor alive">Une communauté qui fait vivre le capteur</h2>
-  <div class="cols">
-    <div class="col">
-      <div class="card">
-        <h3 data-en="Game Boy Camera Club (Discord)">Game Boy Camera Club (Discord)</h3>
-        <p data-en="The sensor's home scene: <strong>gameboy.camera</strong> — projects, hardware testing, translations, and the forum dedicated to this app. Raphaël Boichot, HerrZatacke, zenaro147, KuestenKeks contributed directly.">La scène du capteur : <strong>gameboy.camera</strong> — projets, tests matériel, traductions, et le forum dédié à cette app. Raphaël Boichot, HerrZatacke, zenaro147, KuestenKeks y ont contribué directement.</p>
-      </div>
-      <div class="card">
-        <h3 data-en="Raphaël Boichot">Raphaël Boichot</h3>
-        <p data-en="Custom PCBs, homebrew cartridges, <strong>TinyGB Printer</strong>, Pico remote printer — his projects and our discussions fed part of the app's features. Thanks also for the French translations.">PCB custom, cartouches homebrew, <strong>TinyGB Printer</strong>, Pico remote printer — ses projets et nos discussions ont nourri une partie des fonctions de l'app. Merci aussi pour les traductions françaises.</p>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card">
-        <h3 data-en="Lesserkuma">Lesserkuma</h3>
-        <p data-en="The author of <strong>FlashGBX</strong>, the reference tool for USB readers — and invaluable help on the GBxCart protocol, down to a reduced version of his Python code as reference.">L'auteur de <strong>FlashGBX</strong>, l'outil de référence des lecteurs USB — et une aide précieuse sur le protocole GBxCart, jusqu'à une version réduite de son code Python comme référence.</p>
-      </div>
-      <div class="card">
-        <h3 data-en="Mraulio">Mraulio</h3>
-        <p data-en="The creator of the original Android app (a 2023 graduation project) — the gallery and cartridge manager this whole work builds upon.">Le créateur de l'application Android d'origine (projet de fin d'études, 2023) — la galerie et le gestionnaire de cartouche sur lesquels tout ce travail s'appuie.</p>
-      </div>
-    </div>
-  </div>
-  <aside class="notes-src" data-en="Nobody develops in a vacuum: this project is the sum of an ecosystem. The Game Boy Camera Club Discord is the sensor's worldwide scene. Raphaël Boichot: the hardware (PCBs, homebrew, printers). Lesserkuma: the reference software (FlashGBX). Mraulio: the original app I modified.">Personne ne développe dans le vide : ce projet est la somme d'un écosystème. Le Discord Game Boy Camera Club est la scène mondiale du capteur. Raphaël Boichot : le materiel (PCB, homebrew, imprimantes). Lesserkuma : le logiciel de reference (FlashGBX). Mraulio : l'app d'origine que j'ai modifiee.</aside>
-</section>
-
-<!-- ============ 4. LE MUSICIEN ============ -->
-<section class="slide" data-title="Le musicien">
-  <div class="kicker" data-en="Before — me">Avant — moi</div>
-  <h2 data-en="Musician, tinkerer of constraints">Musicien, bricoleur de contraintes</h2>
-  <div class="cols">
-    <div class="col">
-      <ul class="list">
-        <li data-en="Musician — Irish traditional music, experiments. An <strong>open source MIDI concertina</strong> at the crossroads of the traditional instrument and the digital.">Musicien — musiques traditionnelles irlandaises, expérimentations. Un <strong>concertina MIDI open source</strong> à la croisée de l'instrument traditionnel et du numérique.</li>
-        <li data-en="The same approach everywhere: <strong>understand, repurpose, build</strong>.">La même démarche partout : <strong>comprendre, détourner, fabriquer</strong>.</li>
-        <li data-en="The Game Boy Camera as a concert camera: capturing the moment with 128×112 pixels and 4 grays.">La Game Boy Camera comme appareil photo de concert : capturer l'instant avec 128×112 pixels et 4 gris.</li>
-        <li data-en="From photos to <strong>cyanotypes</strong>: paper prints, exhibitions — the online portfolio.">Des photos aux <strong>cyanotypes</strong> : impressions sur papier, expositions — le portfolio en ligne.</li>
-      </ul>
-    </div>
-    <div class="col" style="flex:0 0 480px; display:flex; flex-direction:column; justify-content:center;">
-      <div style="display:flex; gap:16px; justify-content:center;">
-        <figure class="phref" data-p="web" data-i="1" data-s="height:210px;width:auto;"></figure>
-        <figure class="phref" data-p="web" data-i="9" data-s="height:210px;width:auto;"></figure>
-      </div>
-      <div class="cap" data-en="Portraits and concerts, shot on the Game Boy Camera">Portraits et concerts, pris à la Game Boy Camera</div>
-    </div>
-  </div>
-  <aside class="notes-src" data-en="The most personal part: I am a musician before being a developer. The common thread across everything I do: technical constraint as creative material. The Game Boy Camera at concerts, then cyanotypes — the 4-gray digital photo turned into an iron-salt print. The portfolio is online: pierrebanwarth.com.">La partie la plus personnelle : je suis musicien avant d'etre developpeur. Le fil conducteur de toutes mes pratiques : la contrainte technique comme materiau creatif. La Game Boy Camera en concert, puis les cyanotypes — la photo numerique 4 gris devenue impression au sel de fer. Le portfolio est en ligne : pierrebanwarth.com.</aside>
-</section>
-
-<!-- ============ 5. PALETTES INTERACTIVES ============ -->
-<section class="slide" data-title="Palettes">
-  <div class="kicker" data-en="Interlude — palettes">Interlude — les palettes</div>
-  <h2 data-en="Click a palette: <span class=&quot;accent&quot;>everything changes</span>, photos included">Cliquez une palette : <span class="accent">tout change</span>, photos comprises</h2>
-  <div class="cols">
-    <div class="col" style="flex:0 0 400px; display:flex; flex-direction:column; justify-content:center;">
-      <img class="shot" src="img/palettes.png" alt="Écran palettes de l'app" data-en-alt="The app's palettes screen">
-      <div class="cap" data-en="The app's palettes screen — carousel, search, names">L'écran palettes de l'app — carousel, recherche, noms</div>
-    </div>
-    <div class="col">
-      <p style="font-size:18px; color:var(--text); margin-bottom:14px; line-height:1.45;" data-en="The app's <strong style=&quot;color:var(--gb-white);&quot;>57 base palettes</strong>, extracted as-is from <code>res/raw/palettes.json</code>. The presentation uses the same principle as the gallery: four colors, a whole theme — <strong style=&quot;color:var(--gb-white);&quot;>and the photos on the slides re-palette live</strong>, like in the app. Current choice: <span id=&quot;pal-active&quot; class=&quot;mono&quot;>default theme</span>">
-        Les <strong style="color:var(--gb-white);">57 palettes de base de l'application</strong>, extraites telles quelles de
-        <code>res/raw/palettes.json</code>. La présentation utilise le même principe que la galerie :
-        quatre couleurs, un thème entier — <strong style="color:var(--gb-white);">et les photos des slides
-        se re-palettent en direct</strong>, comme dans l'app.
-        Choix actuel : <span id="pal-active" class="mono">thème par défaut</span>
-      </p>
-      <div id="paletteGrid" class="palgrid"></div>
-    </div>
-  </div>
-  <aside class="notes-src" data-en="Interactive touch: these are the app's real palettes, extracted from res/raw/palettes.json. Clicking recolors the presentation AND the Game Boy photos shown — exactly like the gallery recolors a photo. Guaranteed effect on stage: let the audience pick, then keep going inside their palette.">Touche interactive : ces palettes sont les vraies de l'app, extraites de res/raw/palettes.json. Cliquer recolore la présentation ET les photos Game Boy affichees — exactement comme la galerie recolore une photo. Effet garanti en conf : laissez le public choisir, puis continuez dedans.</aside>
-</section>
-
-<!-- ============ 6. 01 POINT DE DEPART ============ -->
+<!-- ============ 5. POINT DE DEPART ============ -->
 <section class="slide" data-title="Point de départ">
-  <div class="kicker" data-en="01 — The starting point">01 — Le point de départ</div>
+  <div class="kicker" data-en="02 — The starting point">02 — Le point de départ</div>
   <h2 data-en="Modifying an existing app">Modifier une application existante</h2>
   <div class="cols">
     <div class="col">
@@ -340,6 +353,7 @@
         <li data-en="<strong>2026</strong> — the goal: see the Game Boy Camera's <strong>M64282FP</strong> sensor <strong>live</strong> on the phone, through a USB reader."><strong>2026</strong> — l'objectif : voir le capteur <strong>M64282FP</strong> de la Game Boy Camera <strong>en direct</strong> sur le téléphone, via un lecteur USB.</li>
         <li data-en="Rule given to the agent: <strong>preserve the architecture</strong> — no rewrite, no framework migration.">Règle donnée à l'agent : <strong>préserver l'architecture</strong> — pas de réécriture, pas de migration de framework.</li>
         <li data-en="The AI arrives on an existing codebase, exactly like a developer joining a project.">L'IA arrive sur un existant, exactement comme un développeur qui rejoint un projet.</li>
+        <li data-en="Hybrid by design: reader firmware flashed from the app, printing on a real Game Boy Printer, sensor-assisted panorama — the 1998 cartridge keeps its soul.">Hybride par design : firmware du lecteur flashé depuis l'app, impression sur une vraie Game Boy Printer, panorama aidé par les capteurs — la cartouche 1998 garde son âme.</li>
       </ul>
     </div>
     <div class="col" style="flex:0 0 460px; display:flex; flex-direction:column; justify-content:center;">
@@ -350,9 +364,9 @@
   <aside class="notes-src" data-en="The starting project was already published and used (gallery + cartridge import, native Java). The agent is not allowed to break everything: its first job was to understand the existing code. A real test for an AI: coding on code it did not write.">Le projet de départ était déjà publié et utilisé (galerie + import cartouche, Java natif). L'agent n'a pas le droit de tout casser : son premier travail a été de comprendre le code existant. C'est un vrai test pour une IA : coder sur du code qu'elle n'a pas écrit.</aside>
 </section>
 
-<!-- ============ 7. 02 REGLES DU JEU ============ -->
+<!-- ============ 6. REGLES DU JEU ============ -->
 <section class="slide" data-title="Règles du jeu">
-  <div class="kicker" data-en="02 — The rules of the game">02 — Les règles du jeu</div>
+  <div class="kicker" data-en="03 — The rules of the game">03 — Les règles du jeu</div>
   <h2 data-en="AGENTS.md: the shared source of truth">AGENTS.md : la source de vérité partagée</h2>
   <div class="cols">
     <div class="col">
@@ -381,69 +395,88 @@
   <aside class="notes-src" data-en="The key: an agent without rules invents. Here every fact carries a confidence level, and the agent must cite its sources (code read, external doc, physical test). The documentation became the shared memory of several agents taking turns on the project.">La clé : un agent sans règles invente. Ici chaque fait a un niveau de confiance, et l'agent doit citer ses sources (code lu, doc externe, test physique). La documentation est devenue la mémoire commune de plusieurs agents qui se succèdent sur le projet.</aside>
 </section>
 
-<!-- ============ 8. 03 AGENTS SPECIALISES ============ -->
-<section class="slide" data-title="Agents spécialisés">
-  <div class="kicker" data-en="03 — The team">03 — L'équipe</div>
-  <h2 data-en="Task-specific <span class=&quot;accent&quot;>specialized</span> agents">Des agents <span class="accent">spécialisés</span> par tâche</h2>
+<!-- ============ 7. LA CARTE (contrats) ============ -->
+<section class="slide" data-title="Contrats">
+  <div class="kicker" data-en="04 — The map">04 — La carte</div>
+  <h2 data-en="Separate repos, <span class=&quot;accent&quot;>verified</span> contracts">Des repos séparés, des contrats <span class="accent">vérifiés</span></h2>
+  <div class="arch">
+    <svg class="wires" viewBox="0 0 1136 436" width="1136" height="436" aria-hidden="true">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path id="ahpath" d="M0,0 L10,5 L0,10 z"/>
+        </marker>
+      </defs>
+      <g>
+        <path class="wire" marker-end="url(#ah)" d="M238,74 L312,46"/>
+        <path class="wire" marker-end="url(#ah)" d="M238,96 L312,196"/>
+        <path class="wire" marker-end="url(#ah)" d="M441,84 L441,164"/>
+        <path class="wire" marker-end="url(#ah)" d="M568,44 L872,188"/>
+        <path class="wire" marker-end="url(#ah)" d="M568,206 L872,214"/>
+        <path class="wire" marker-end="url(#ah)" d="M482,304 L468,272"/>
+        <path class="wire dash" marker-end="url(#ah)" d="M238,310 L312,330"/>
+      </g>
+    </svg>
+    <div class="box" style="left:0; top:40px; width:236px;">
+      <h4>GBCamera-Android-Manager</h4>
+      <p data-en="the Android app (Java) — the product">l'app Android (Java) — le produit</p>
+    </div>
+    <div class="box src" style="left:316px; top:0; width:250px;">
+      <h4>gbcamera-design</h4>
+      <p data-en="source of truth: 57 palettes · logo · tokens · GBCharts (ESM)">source de vérité : 57 palettes · logo · tokens · GBCharts (ESM)</p>
+    </div>
+    <div class="box mem" style="left:876px; top:0; width:260px;">
+      <h4>gbcamera-knowledge</h4>
+      <p data-en="the agents' shared memory: AGENTS.md · contracts · roster · lessons">mémoire commune des agents : AGENTS.md · contrats · roster · leçons</p>
+    </div>
+    <div class="box" style="left:316px; top:170px; width:250px;">
+      <h4>gbcamera-telemetry</h4>
+      <p data-en="private collector — FastAPI + SQLite · Proxmox LXC · gbcam.pierrebanwarth.com">collecteur privé — FastAPI + SQLite · LXC Proxmox · gbcam.pierrebanwarth.com</p>
+    </div>
+    <div class="box" style="left:876px; top:170px; width:260px;">
+      <h4 data-en="website — pierrebanwarth.com">website — pierrebanwarth.com</h4>
+      <p data-en="portfolio + this deck — fed by the collector's real data">portfolio + ce deck — alimenté par les vraies données du collecteur</p>
+    </div>
+    <div class="box" style="left:0; top:268px; width:236px;">
+      <h4>_vault/</h4>
+      <p data-en="KeePassXC vault + secrets registry — never in git">coffre KeePassXC + registre des secrets — jamais dans git</p>
+    </div>
+    <div class="box" style="left:316px; top:304px; width:250px;">
+      <h4>GitHub Actions</h4>
+      <p data-en="CI: tests everywhere · 3 weekly syncs · cross-repo dispatch">CI : tests partout · 3 syncs hebdo · dispatch inter-repos</p>
+    </div>
+    <div class="lbl" style="left:240px; top:44px;" data-en="① palettes">① palettes</div>
+    <div class="lbl" style="left:240px; top:126px;" data-en="⑤ events">⑤ events</div>
+    <div class="lbl" style="left:452px; top:106px;" data-en="⑪ GBCharts">⑪ GBCharts</div>
+    <div class="lbl" style="left:610px; top:118px;" data-en="④ palettes + gbcharts">④ palettes + gbcharts</div>
+    <div class="lbl" style="left:590px; top:178px;" data-en="⑥ export database → this deck's numbers">⑥ export base → chiffres du deck</div>
+    <div class="lbl" style="left:490px; top:272px;" data-en="⑦ mirror tags">⑦ tags miroir</div>
+    <div class="lbl" style="left:240px; top:306px;" data-en="secrets">secrets</div>
+    <div class="legend" style="left:700px; top:290px; width:436px;">
+      <h4 data-en="Every arrow = a verified contract">Chaque flèche = un contrat vérifié</h4>
+      <p data-en="<b>①</b> app palettes → design · weekly CI<br><b>④</b> design → deck: palettes + GBCharts · weekly CI<br><b>⑤</b> app → collector: events / reports · HTTPS, opt-in<br><b>⑥</b> collector → deck: database export → telemetry.js · weekly CI<br><b>⑦</b> app releases → collector mirror tags · dispatch, secret pending<br><b>⑪</b> design → collector admin: GBCharts + 57 palettes"><b>①</b> palettes de l'app → design · CI hebdo<br><b>④</b> design → deck : palettes + GBCharts · CI hebdo<br><b>⑤</b> app → collecteur : events / reports · HTTPS, opt-in<br><b>⑥</b> collecteur → deck : export base → telemetry.js · CI hebdo<br><b>⑦</b> releases app → tags miroir collecteur · dispatch, secret en attente<br><b>⑪</b> design → admin collecteur : GBCharts + 57 palettes</p>
+    </div>
+  </div>
+  <p class="cap" style="margin-top:10px;" data-en="Contracts numbered as in gbcamera-knowledge/docs/architecture.md — every arrow was verified in the repos before being drawn. gbcamera-knowledge has no arrow: every agent reads it.">Contrats numérotés comme dans gbcamera-knowledge/docs/architecture.md — chaque flèche a été vérifiée dans les repos avant d'être dessinée. gbcamera-knowledge n'a pas de flèche : tous les agents le lisent.</p>
+  <aside class="notes-src" data-en="The December 19 split first: server/ became the collector, the deck moved to the website repo, knowledge got its own repo — one repo, one responsibility, no monorepo. Then the links map: every arrow is a verified contract, numbered as in the knowledge's docs/architecture.md table. Three weekly syncs run on their own: app palettes to design, design palettes + GBCharts to this deck, and the collector database export to the deck — the real numbers in the dashboard slide come from there. Runtime: the app pushes its opt-in events to the collector. Honesty on point 7: the mirror-tag dispatch is deployed but waiting on a secret — recorded as a risk. And gbcamera-knowledge has no arrow: every agent reads it.">Le grand partage du 19 décembre d'abord : server/ est devenu le collecteur, le deck est parti sur le repo du site, la knowledge a eu son repo — un repo, une responsabilité, pas de monorepo. Puis le schéma des liens : chaque flèche est un contrat vérifié, numéroté comme dans la table docs/architecture.md de la knowledge. Trois syncs hebdo tournent seuls : les palettes de l'app vers design, palettes + GBCharts de design vers ce deck, et l'export de la base du collecteur vers le deck — les chiffres réels du slide Tableau de bord viennent de là. Le runtime : l'app pousse ses événements opt-in vers le collecteur. Honnêteté du point 7 : le dispatch des tags miroir est déployé mais attend un secret — c'est noté comme risque. Et gbcamera-knowledge n'a pas de flèche : tous les agents le lisent.</aside>
+</section>
+
+<!-- ============ 8. SIMULATEUR ============ -->
+<section class="slide" data-title="Simulateur">
+  <div class="kicker" data-en="05 — The sensor simulator">05 — Le simulateur de capteur</div>
+  <h2 data-en="1998 simulated by the phone's sensor">1998 simulé par le capteur du téléphone</h2>
   <ul class="list">
-    <li data-en="<strong>The auditor</strong> — a child agent rereads an entire module and reports only real defects (e.g.: the panorama controller audit → 5 guard rails added, a permanently stuck shutter fixed)."><strong>L'auditeur</strong> — un agent enfant relit un module entier et ne rapporte que les défauts réels (ex. : audit du contrôleur panorama → 5 garde-fous ajoutés, un shutter bloqué à vie corrigé).</li>
-    <li data-en="<strong>The UI crawler</strong> — walks every screen of the app on its own, captures them, and regenerates the graphical documentation."><strong>Le crawler UI</strong> — parcourt seul tous les écrans de l'app, les capture, et régénère la documentation graphique.</li>
-    <li data-en="<strong>The simulator</strong> — <code>SimulatedReader</code> replays the USB protocol on the JVM: test without a reader plugged in."><strong>Le simulateur</strong> — <code>SimulatedReader</code> rejoue le protocole USB sur JVM : tester sans lecteur branché.</li>
-    <li data-en="<strong>The phone driver</strong> — adb scripts: install, tap, pull the report, filter logcat, in one command."><strong>Le pilote de téléphone</strong> — scripts adb : installer, taper, tirer le rapport, filtrer le logcat, en une commande.</li>
-    <li data-en="<strong>The nightly loop</strong> — an autonomous agent with a backlog derived from the server's <strong>real data</strong>, and stop rules."><strong>La boucle nocturne</strong> — un agent autonome avec un backlog dérivé des <strong>données réelles</strong> du serveur, et des règles d'arrêt.</li>
+    <li data-en="Without a cartridge at hand, the <strong>phone camera plays the M64282FP</strong> — including the Game Boy exposure register.">Sans cartouche sous la main, la <strong>caméra du téléphone joue le M64282FP</strong> — y compris le registre d'exposition Game Boy.</li>
+    <li data-en="The phone sensor switches to <strong>manual control</strong>: the 1998 register drives the real exposure (10 ms clamp, digital gain beyond, auto fallback if the hardware refuses).">Le capteur du téléphone passe en <strong>contrôle manuel</strong> : le registre 1998 pilote l'exposition réelle (clamp 10 ms, gain numérique au-delà, repli auto si le matériel refuse).</li>
+    <li data-en="Sensitivity ratio <strong>8.0</strong> (back) / <strong>4.0</strong> (selfie), adjustable slider, <code>MODEL_BACK_RATIO_OVERRIDES</code>: a ratio measured per phone model.">Ratio de sensibilité <strong>8.0</strong> (dos) / <strong>4.0</strong> (selfie), curseur réglable, <code>MODEL_BACK_RATIO_OVERRIDES</code> : un ratio mesuré par modèle de téléphone.</li>
+    <li data-en="Method: validated on the <strong>simulator first</strong>, on the real hardware after.">Méthode : validé sur le <strong>simulateur d'abord</strong>, sur le vrai matériel ensuite.</li>
+    <li data-en="The bug told in the CHANGELOG: the simulated source rendered in <strong>negative</strong> — inverted tone-0 polarity. Spotted by the human, on the phone.">Le bug raconté dans le CHANGELOG : la source simulée rendait en <strong>négatif</strong> — polarité du ton 0 inversée. Repéré par l'humain sur le téléphone.</li>
   </ul>
-  <aside class="notes-src" data-en="A generalist agent fails at wide tasks; specialized agents, with a narrow scope and a definition of done, succeed. The auditor does not fix: it lists. The crawler keeps the doc up to date. The nightly loop: we come back to it at the end.">Un agent généraliste échoue sur des tâches larges ; des agents spécialisés, avec un périmètre étroit et une définition de la fin, réussissent. L'auditeur ne corrige pas : il liste. Le crawler tient la doc à jour. La boucle nocturne : on y revient à la fin.</aside>
+  <aside class="notes-src" data-en="The simulator serves everyone: the user without a reader (the app works without a cartridge), the agent (test without hardware), and the data (measuring the sensitivity ratio per model, impossible on a single 1998 sensor). The negative bug reminds that the human stays the final tester: I saw it on the phone screen.">Le simulateur sert tout le monde : l'utilisateur sans lecteur (l'app marche sans cartouche), l'agent (tester sans matériel), et la donnée (mesurer le ratio de sensibilité par modèle, impossible sur un seul capteur de 1998). Le bug du négatif rappelle que l'humain reste le testeur final : je l'ai vu sur l'écran du téléphone.</aside>
 </section>
 
-<!-- ============ 9. 04 PREMIERES IMAGES ============ -->
-<section class="slide" data-title="Premières images">
-  <div class="kicker" data-en="04 — First image reads">04 — Premières lectures d'images</div>
-  <h2 data-en="Reading the 1998 sensor over USB">Lire le capteur 1998 par USB</h2>
-  <div class="cols">
-    <div class="col">
-      <ul class="list">
-        <li data-en="The <strong>M64282FP</strong> sensor read through a USB serial reader: GBxCart RW, GBFlash, Game Bub, Joey Jr, GB Operator…">Le capteur <strong>M64282FP</strong> lu via un lecteur USB série : GBxCart RW, GBFlash, Game Bub, Joey Jr, GB Operator…</li>
-        <li data-en="ACK transport and clock profiles <strong>aligned with FlashGBX</strong>, the reference implementation — never reinvented.">Transport ACK et profils d'horloge <strong>alignés sur FlashGBX</strong>, l'implémentation de référence — jamais réinventés.</li>
-        <li data-en="<code>SimulatedReader</code> seeded with frames captured on real readers: the protocol is tested on the JVM, without hardware."><code>SimulatedReader</code> amorcé avec des frames capturées sur de vrais lecteurs : le protocole se teste sur JVM, sans matériel.</li>
-        <li data-en="End of November: <strong>the first photos</strong> come out — the ones shown here, pulled from the app database on my phone.">Fin novembre : <strong>les premières photos</strong> sortent — celles affichées ici, tirées de la base de l'app sur mon téléphone.</li>
-      </ul>
-    </div>
-    <div class="col" style="flex:0 0 500px; display:flex; flex-direction:column; justify-content:center;">
-      <div style="display:flex; gap:14px; justify-content:center;">
-        <figure class="phref" data-p="early" data-i="0" data-s="height:150px;width:auto;"></figure>
-        <figure class="phref" data-p="early" data-i="3" data-s="height:150px;width:auto;"></figure>
-        <figure class="phref" data-p="early" data-i="6" data-s="height:150px;width:auto;"></figure>
-      </div>
-      <div class="cap" data-en="The very first photos from the live camera (app database, November 28-29)">Les toutes premières photos de la caméra live (base de l'app, 28-29 novembre)</div>
-    </div>
-  </div>
-  <aside class="notes-src" data-en="A key lesson of the talk: the agent ported the reference behavior from FlashGBX instead of inventing. The three photos here are the very first captured — extracted tonight from the app's Room database, decoded tile by tile exactly the way the app does it.">Un point clé du retour d'expérience : l'agent a porté depuis FlashGBX le comportement de référence plutôt que d'inventer. Les trois photos ci-contre sont les toutes premières capturées — extraites ce soir de la base Room de l'app, décodées tuile par tuile exactement comme l'app le fait.</aside>
-</section>
-
-<!-- ============ 10. 05 IMAGE A LA VIDEO ============ -->
-<section class="slide" data-title="De l'image à la vidéo">
-  <div class="kicker" data-en="05 — From image to video">05 — De l'image à la vidéo</div>
-  <h2 data-en="Running a 1998 sensor at 30 fps">Faire tourner un capteur 1998 à 30 fps</h2>
-  <div class="cols">
-    <div class="col">
-      <ul class="list">
-        <li data-en="<strong>MP4</strong> recording: every frame keeps its capture timestamp, optional microphone.">Enregistrement <strong>MP4</strong> : chaque frame garde son horodatage de capture, micro optionnel.</li>
-        <li data-en="Trap found and fixed: studio-range H.264 encoding crushed the <strong>4 grays of the palette</strong> → switched to full-range BT.601.">Piège trouvé et corrigé : l'encodage H.264 en gamme studio écrasait les <strong>4 gris de la palette</strong> → passage en BT.601 pleine gamme.</li>
-        <li data-en="Raw frame archive → <strong>re-encode</strong> an already saved video with another palette.">Archive brute de frames → <strong>ré-encoder</strong> une vidéo déjà sauvée avec une autre palette.</li>
-        <li data-en="The preview effects are <strong>never baked</strong> into the file: the source stays intact.">Les effets de la preview ne sont <strong>jamais cuits</strong> dans le fichier : la source reste intacte.</li>
-      </ul>
-    </div>
-    <div class="col" style="flex:0 0 480px; display:flex; flex-direction:column; justify-content:center;">
-      <video class="vidbox" style="height:300px; width:auto; margin:0 auto;" src="img/demo.mp4" autoplay muted loop playsinline></video>
-      <div class="cap" data-en="The live camera in action — video recorded by the app">La caméra live en action — vidéo enregistrée par l'app</div>
-    </div>
-  </div>
-  <aside class="notes-src" data-en="The BT.601 anecdote sums up working with AI: it could not have guessed the tint problem; it diagnosed it by reading the encoder, proposed the full-range fix, and verified that r=g=b yields exactly the input luma. The video is a real recording from the app.">L'anecdote BT.601 résume bien le travail avec IA : elle ne pouvait pas deviner le problème de teinte ; elle l'a diagnostiqué par lecture de l'encodeur, proposé le correctif pleine gamme, et vérifié que r=g=b donne exactement le luma d'entrée. La vidéo est un vrai enregistrement de l'app.</aside>
-</section>
-
-<!-- ============ 11. 06 LE CONCERT ============ -->
+<!-- ============ 9. LE CONCERT ============ -->
 <section class="slide" data-title="Le concert">
-  <div class="kicker" data-en="06 — The real-world test">06 — Test grandeur nature</div>
+  <div class="kicker" data-en="06 — The concert">06 — Le concert</div>
   <h2 data-en="The concert: from frame-by-frame GIFs to <span class=&quot;accent&quot;>video</span>">Le concert : du GIF image par image à la <span class="accent">vidéo</span></h2>
   <div class="cols">
     <div class="col">
@@ -456,8 +489,8 @@
         <p data-en="Beyond 10 ms, exposure is pulled toward a multiple of 10 ms (half the mains period): no more bands under LED and neon lights.">Au-delà de 10 ms, l'exposition est tirée vers un multiple de 10 ms (demi-période du secteur) : plus de bandes sous les LED et néons.</p>
       </div>
       <div class="card">
-        <h3 data-en="Freeze at the best point">Gel au meilleur point</h3>
-        <p data-en="Bimodal scene: the walk records its best point and, after 8 failed steps, returns to it and freezes. Backstep capped at a quarter stop per frame: no more visible jumps.">Scène bimodale : la marche enregistre son meilleur point et, après 8 pas infructueux, y revient et se fige. Retour arrière plafonné à un quart de stop par image : plus de saut visible.</p>
+        <h3 data-en="The BT.601 anecdote">L'anecdote BT.601</h3>
+        <p data-en="Studio-range H.264 crushed the 4 grays: the agent diagnosed it by reading the encoder, switched to full-range BT.601, and proved r=g=b yields exactly the input luma. It could not have guessed — it verified.">Le H.264 en gamme studio écrasait les 4 gris : l'agent l'a diagnostiqué en lisant l'encodeur, passé en BT.601 pleine gamme, et prouvé que r=g=b donne exactement le luma d'entrée. Il ne pouvait pas deviner — il a vérifié.</p>
       </div>
     </div>
     <div class="col" style="flex:0 0 440px; display:flex; flex-direction:column; justify-content:center; gap:16px;">
@@ -474,73 +507,250 @@
   <aside class="notes-src" data-en="The lesson: real conditions are the only judge. The entropy model promised gains the real frame never delivered — the agent measured it on a real session and changed strategy. On the right, the before/after: before the app, capturing motion meant firing photo bursts on the Game Boy Camera and assembling frame-by-frame GIFs; with the app, the MP4 video records live — here 7 minutes of concert at the Transmusicales.">Le retour d'expérience : le vrai terrain est le seul juge. Le modèle d'entropie promettait des gains que la frame réelle ne donnait jamais — l'agent l'a mesuré sur une vraie session et a changé de stratégie. À droite, l'avant/après matériel : avant l'app, capturer du mouvement voulait dire tirer des rafales de photos à la Game Boy Camera et assembler des GIF image par image ; avec l'app, la vidéo MP4 s'enregistre en direct — ici 7 minutes de concert aux Transmusicales.</aside>
 </section>
 
-<!-- ============ 12. 07 PROGRESSION ============ -->
-<section class="slide" data-title="Progression">
-  <div class="kicker" data-en="07 — The progression">07 — La progression</div>
-  <h2 data-en="From the Game Boy to the app, <span class=&quot;accent&quot;>side by side</span>">De la Game Boy à l'application, <span class="accent">côte à côte</span></h2>
-  <p style="font-size:18px; color:var(--text); margin-bottom:18px; line-height:1.45;" data-en="Four videos published on Instagram, in chronological order: the real Game Boy Camera first — then the application reading the very same official sensor.">
-    Quatre vidéos publiées sur Instagram, dans l'ordre chronologique : la vraie Game Boy Camera d'abord —
-    puis l'application qui lit le même capteur officiel.
-  </p>
-  <div class="vidrow">
-    <figure>
-      <video src="img/videos/progression-0905-festnoz.mp4" autoplay muted loop playsinline></video>
-      <figcaption data-en="<strong>Sep 5, 2026 — harp fest-noz</strong><br>old-school Game Boy, custom cartridge"><strong>05 sept 2026 — fest-noz de la harpe</strong><br>Game Boy à l'ancienne, cartouche custom</figcaption>
-    </figure>
-    <figure>
-      <video src="img/videos/progression-1122-yaouank.mp4" autoplay muted loop playsinline></video>
-      <figcaption data-en="<strong>Nov 22, 2026 — Yaouank</strong><br>the classic Game Boy"><strong>22 nov 2026 — Yaouank</strong><br>la Game Boy classique</figcaption>
-    </figure>
-    <figure>
-      <video src="img/videos/progression-1202-grenoble.mp4" autoplay muted loop playsinline></video>
-      <figcaption data-en="<strong>Dec 2, 2026 — Grenoble</strong><br>the application reads the official Game Boy sensor"><strong>02 déc 2026 — Grenoble</strong><br>l'application lit le capteur Game Boy officiel</figcaption>
-    </figure>
-    <figure>
-      <video src="img/videos/progression-1204-transmusicales.mp4" autoplay muted loop playsinline></video>
-      <figcaption data-en="<strong>Dec 4, 2026 — Transmusicales</strong><br>the app in concert"><strong>04 déc 2026 — Transmusicales</strong><br>l'app en concert</figcaption>
-    </figure>
-  </div>
-  <aside class="notes-src" data-en="Proof by the picture, with the artist's own Instagram posts: from September (fest-noz, real Game Boy and custom cartridge) to November (Yaouank, classic Game Boy), then the switch — December, the application reads the official sensor in Grenoble, and films at the Transmusicales. Same 1998 sensor, two ways of keeping it alive. Let the four play for a few seconds before commenting.">La preuve par l'image, avec les propres publications Instagram de l'artiste : de septembre (fest-noz, vraie Game Boy et cartouche custom) à novembre (Yaouank, Game Boy classique), puis le basculement — décembre, l'application lit le capteur officiel à Grenoble, et filme aux Transmusicales. Même capteur 1998, deux manières de le faire vivre. Laissez les quatre tourner quelques secondes avant de commenter.</aside>
-</section>
-
-<!-- ============ 12. 07 HYBRIDE ============ -->
-<section class="slide" data-title="Hybride">
-  <div class="kicker" data-en="08 — Hybrid features">08 — Fonctions hybrides</div>
-  <h2 data-en="The phone <span class=&quot;accent&quot;>+</span> the cartridge">Le téléphone <span class="accent">+</span> la cartouche</h2>
+<!-- ============ 10. L'ORCHESTRATEUR ============ -->
+<section class="slide" data-title="L'orchestrateur">
+  <div class="kicker" data-en="07 — The orchestrator">07 — L'orchestrateur</div>
+  <h2 data-en="One orchestrator, <span class=&quot;accent&quot;>clear</span> rights">Un orchestrateur, des droits <span class="accent">nets</span></h2>
   <div class="cols">
     <div class="col">
       <ul class="list">
-        <li data-en="<strong>Live source selector</strong>: the USB reader… or the phone camera. Hot switch, permissions included."><strong>Sélecteur de source live</strong> : le lecteur USB… ou la caméra du téléphone. Bascule à chaud, permissions incluses.</li>
-        <li data-en="<strong>GBFlash firmware update from the app</strong>: bootloader, CRC16 pages, retry — FlashGBX's protocol carried in your pocket."><strong>Mise à jour firmware GBFlash depuis l'app</strong> : bootloader, pages CRC16, retry — le protocole de FlashGBX porté dans votre poche.</li>
-        <li data-en="<strong>Printing on a real Game Boy Printer</strong>, through the Arduino interface."><strong>Impression sur une vraie Game Boy Printer</strong>, via l'interface Arduino.</li>
-        <li data-en="<strong>Panorama</strong> assisted by the phone's orientation sensors."><strong>Panorama</strong> assisté par les capteurs d'orientation du téléphone.</li>
+        <li data-en="<strong>It takes the request</strong> — in French — splits it into axes, and picks the agents."><strong>Il reçoit la demande</strong> — en français — la découpe en axes, et choisit les agents.</li>
+        <li data-en="<strong>It is the only committer</strong>: agents propose, it assembles, tests, commits, pushes."><strong>Il est le seul committer</strong> : les agents proposent, il assemble, teste, committe, pousse.</li>
+        <li data-en="<strong>It deploys and verifies</strong>: SSH to the LXC, healthz 200, 401 expected without auth — then it updates the knowledge."><strong>Il déploie et vérifie</strong> : SSH vers le LXC, healthz 200, 401 attendu sans auth — puis il met la knowledge à jour.</li>
+        <li data-en="<strong>It keeps the vault</strong>: reads and writes secrets without ever displaying a value — and keeps the registry current."><strong>Il tient le coffre</strong> : lit et écrit les secrets sans jamais en afficher une valeur — et tient le registre à jour.</li>
       </ul>
     </div>
-    <div class="col" style="flex:0 0 460px; display:flex; flex-direction:column; justify-content:center;">
-      <img class="shot" src="img/frames.png" alt="Frames" data-en-alt="Frames">
-      <div class="cap" data-en="The period frames, applied to the 1998 sensor's photos">Les cadres d'époque, appliqués sur les photos du capteur 1998</div>
+    <div class="col" style="flex:0 0 470px;">
+      <div class="card">
+        <h3 data-en="Its rights">Ses droits</h3>
+        <p data-en="Analyze · write locally · commit and push · deploy over SSH · read/write the vault (values never displayed) · keep the knowledge current.">Analyser · écrire en local · committer et pousser · déployer en SSH · lire/écrire le coffre (valeurs jamais affichées) · tenir la knowledge à jour.</p>
+      </div>
+      <div class="card">
+        <h3 data-en="Its hard limits">Ses interdits</h3>
+        <p data-en="Publishing (tag, release, announcement) · displaying a secret value · claiming a test that was not run.">Publier (tag, release, annonce) · afficher une valeur de secret · prétendre à un test qui n'a pas tourné.</p>
+      </div>
+      <div class="card">
+        <h3 data-en="The human gate">La porte humaine</h3>
+        <p data-en="Product decisions stay with the owner — the orchestrator prepares everything, the human decides what ships.">Les décisions produit restent au propriétaire — l'orchestrateur prépare tout, l'humain décide de ce qui part.</p>
+      </div>
     </div>
   </div>
-  <aside class="notes-src" data-en="Hybrid is the project's philosophy: the phone brings the screen, the network, the modern sensors; the cartridge brings the soul. Updating a USB reader's firmware from a phone, printing on a 1998 printer: bridges between two eras — the agent had to learn both.">L'hybride, c'est la philosophie du projet : le téléphone apporte l'écran, le réseau, les capteurs modernes ; la cartouche apporte l'âme. Mise à jour du firmware d'un lecteur USB depuis un téléphone, impression sur imprimante 1998 : des ponts entre deux époques — l'agent a dû apprendre les deux.</aside>
+  <aside class="notes-src" data-en="The pivot of the talk: one orchestrator, clear rights, clear limits. The team analogy: child agents are contributors, the orchestrator is the tech lead who re-verifies and merges, the human is the product owner who decides what ships. And the vault: the orchestrator can open the KeePassXC base, pull a token for CI — never show it in the transcript, and keep the secrets registry up to date.">Le pivot du talk : un orchestrateur, des droits nets, des interdits nets. L'analogie d'équipe : les agents enfants sont des contributeurs, l'orchestrateur est le tech lead qui revérifie et merge, l'humain est le product owner qui décide de ce qui part. Et le coffre : l'orchestrateur sait ouvrir la base KeePassXC, en tirer un token pour la CI — sans jamais l'afficher dans le transcript, et en tenant le registre des secrets à jour.</aside>
 </section>
 
-<!-- ============ 13. 08 SIMULATEUR ============ -->
-<section class="slide" data-title="Simulateur">
-  <div class="kicker" data-en="09 — The sensor simulator">09 — Le simulateur de capteur</div>
-  <h2 data-en="1998 simulated by the phone's sensor">1998 simulé par le capteur du téléphone</h2>
+<!-- ============ 11. LES AGENTS ============ -->
+<section class="slide" data-title="Les agents">
+  <div class="kicker" data-en="08 — The agents">08 — Les agents</div>
+  <h2 data-en="Specialized <span class=&quot;accent&quot;>per repo</span>, specialized per task">Spécialisés <span class="accent">par repo</span>, spécialisés par tâche</h2>
+  <div class="cols">
+    <div class="col">
+      <p style="font-size:17px; color:var(--text); line-height:1.4; margin-bottom:12px;" data-en="<strong style=&quot;color:var(--gb-white);&quot;>One agent per repository</strong> — a TOML file in its <code>.vibe/agents/</code>, each embedding its own dated knowledge:"><strong style="color:var(--gb-white);">Un agent par dépôt</strong> — un fichier TOML dans son <code>.vibe/agents/</code>, chacun embarquant sa knowledge datée :</p>
+      <div class="reporow" style="margin-bottom:7px; padding:7px 12px;"><code style="flex:0 0 205px;">gbcamera-app</code><span data-en="app architecture, golden rules, verification">architecture de l'app, règles d'or, vérification</span></div>
+      <div class="reporow" style="margin-bottom:7px; padding:7px 12px;"><code style="flex:0 0 205px;">developpeur-android</code><span data-en="senior Android: lifecycle, threads/USB, Room, tests">Android senior : cycle de vie, threads/USB, Room, tests</span></div>
+      <div class="reporow" style="margin-bottom:7px; padding:7px 12px;"><code style="flex:0 0 205px;">pro-photo</code><span data-en="M64282FP, auto-exposure, palettes, dithering">M64282FP, auto-exposition, palettes, tramage</span></div>
+      <div class="reporow" style="margin-bottom:7px; padding:7px 12px;"><code style="flex:0 0 205px;">collecteur-telemetry</code><span data-en="FastAPI/SQLite, security model, Cloudflare traps, Proxmox">FastAPI/SQLite, modèle de sécurité, pièges Cloudflare, Proxmox</span></div>
+      <div class="reporow" style="margin-bottom:7px; padding:7px 12px;"><code style="flex:0 0 205px;">site-perso · design-system</code><span data-en="static site and deck · ESM design library">site statique et deck · lib design ESM</span></div>
+      <div class="reporow" style="margin-bottom:7px; padding:7px 12px;"><code style="flex:0 0 205px;">gestionnaire-knowledge</code><span data-en="the librarian: keeps contracts and evidence current">le bibliothécaire : contrats et preuves à jour</span></div>
+    </div>
+    <div class="col">
+      <p style="font-size:17px; color:var(--text); line-height:1.4; margin-bottom:12px;" data-en="<strong style=&quot;color:var(--gb-white);&quot;>And task agents</strong>, spawned for one mission:"><strong style="color:var(--gb-white);">Et des agents de tâche</strong>, lancés pour une mission :</p>
+      <ul class="list" style="margin-top:0;">
+        <li data-en="<strong>The auditor</strong> — rereads a whole module, reports only real defects (panorama audit: 5 guard rails, a permanently stuck shutter fixed)."><strong>L'auditeur</strong> — relit un module entier, ne rapporte que les défauts réels (audit panorama : 5 garde-fous, un shutter bloqué à vie corrigé).</li>
+        <li data-en="<strong>The UI crawler</strong> — walks every screen on its own, captures, regenerates the graphical documentation."><strong>Le crawler UI</strong> — parcourt seul tous les écrans, les capture, régénère la documentation graphique.</li>
+        <li data-en="<strong>The simulator</strong> — replays the USB protocol on the JVM: test without hardware."><strong>Le simulateur</strong> — rejoue le protocole USB sur JVM : tester sans matériel.</li>
+        <li data-en="<strong>The phone driver</strong> — adb: install, tap, pull the report, filter logcat, one command."><strong>Le pilote de téléphone</strong> — adb : installer, taper, tirer le rapport, filtrer le logcat, en une commande.</li>
+        <li data-en="<strong>The nightly loop</strong> — its own backlog from the server's real data, with stop rules."><strong>La boucle nocturne</strong> — son backlog dérivé des données réelles du serveur, avec des règles d'arrêt.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes-src" data-en="Two families: repo specialists (the roster — each embeds its knowledge with a freshness date, and stays useful even when the knowledge repo is not in the session) and task agents, spawned for one mission, reporting back to the orchestrator. The spawn pattern: read-only first, one axis per agent, the orchestrator assembles and commits.">Deux familles : les spécialistes de repo (le roster — chacun embarque sa knowledge avec une date de fraîcheur, et reste utile même quand le repo knowledge n'est pas dans la session) et les agents de tâche, lancés pour une mission, qui rendent leur rapport à l'orchestrateur. Le pattern de spawn : lecture seule d'abord, un axe par agent, l'orchestrateur assemble et committe.</aside>
+</section>
+
+<!-- ============ 12. SWIMLANES ============ -->
+<section class="slide" data-title="Swimlanes">
+  <div class="kicker" data-en="09 — One task, end to end">09 — Une tâche, de bout en bout</div>
+  <h2 data-en="Who does what, <span class=&quot;accent&quot;>in which order</span>">Qui fait quoi, <span class="accent">dans quel ordre</span></h2>
+  <div class="lanes">
+    <div></div>
+    <div class="lh" data-en="1 · Request">1 · Demande</div>
+    <div class="lh" data-en="2 · Axes &amp; spawn">2 · Axes &amp; spawn</div>
+    <div class="lh" data-en="3 · Read, then code">3 · Lire, puis coder</div>
+    <div class="lh" data-en="4 · Tests, commit, push">4 · Tests, commit, push</div>
+    <div class="lh" data-en="5 · CI">5 · CI</div>
+    <div class="lh" data-en="6 · Deploy &amp; proof">6 · Déployer &amp; prouver</div>
+
+    <div class="ln">Humain</div>
+    <div class="cell hum" data-en="&quot;The admin at deck look, wave 2 please&quot; — in French">« L'admin au look deck, vague 2, s'il te plaît »</div>
+    <div></div><div></div><div></div><div></div>
+    <div class="cell hum" data-en="Sees the result — and keeps the release gate">Voit le résultat — et garde la porte release</div>
+
+    <div class="ln" data-en="Orchestrator">Orchestrateur</div>
+    <div></div>
+    <div class="cell" data-en="Splits into axes, spawns the child agent">Découpe en axes, lance l'agent enfant</div>
+    <div></div>
+    <div class="cell" data-en="Re-verifies <b>67/67 pytest</b>, commits, pushes">Revérifie <b>67/67 pytest</b>, committe, pousse</div>
+    <div></div>
+    <div class="cell" data-en="Deploys over SSH, checks <b>healthz 200</b>, records contract 11">Déploie en SSH, vérifie <b>healthz 200</b>, note le contrat 11</div>
+
+    <div class="ln" data-en="Child agent">Agent enfant</div>
+    <div></div><div></div>
+    <div class="cell" data-en="Read-only first, then delivers photos/reports/lists, FR/EN">Lecture seule d'abord, puis livre photos/rapports/listes, FR/EN</div>
+    <div></div><div></div><div></div>
+
+    <div class="ln">GitHub CI</div>
+    <div></div><div></div><div></div><div></div>
+    <div class="cell" data-en="Tests green — the quality gate">Tests verts — le gate qualité</div>
+    <div></div>
+
+    <div class="ln">LXC Proxmox</div>
+    <div></div><div></div><div></div><div></div><div></div>
+    <div class="cell" data-en="Service restarted → <b>healthz 200</b>, <b>401</b> without auth">Service redémarré → <b>healthz 200</b>, <b>401</b> sans auth</div>
+  </div>
+  <aside class="notes-src" data-en="The same task, seen in swimlanes: the request starts with the human, the orchestrator splits and delegates, the child agent reads before writing, CI is the quality gate, and the SSH deploy plus healthz close the loop — with the contract recorded in the knowledge so the doc stays true. Every box on this slide is a real event of admin wave 2; the next slide gives its numbered score.">La même tâche, vue en swimlanes : la demande part de l'humain, l'orchestrateur découpe et délègue, l'agent enfant lit avant d'écrire, la CI est le gate qualité, et le déploiement SSH plus healthz ferment la boucle — avec le contrat noté dans la knowledge pour que la doc reste vraie. Chaque boîte de cette slide est un événement réel de la vague 2 de l'admin ; la slide suivante en donne le bilan chiffré.</aside>
+</section>
+
+<!-- ============ 13. NIVEAUX D'AUTONOMIE ============ -->
+<section class="slide" data-title="Autonomie">
+  <div class="kicker" data-en="10 — Autonomy levels">10 — Niveaux d'autonomie</div>
+  <h2 data-en="Autonomy levels — like <span class=&quot;accent&quot;>driving</span>">Des niveaux d'autonomie — comme en <span class="accent">voiture</span></h2>
+  <table class="authtable">
+    <tr><th data-en="Level">Niveau</th><th data-en="What it allows">Ce que ça permet</th><th data-en="Child agent">Agent enfant</th><th data-en="Orchestrator">Orchestrateur</th><th data-en="Human">Humain</th></tr>
+    <tr><td class="lv">L0</td><td data-en="Analyze read-only — and report">Analyser en lecture seule — et rapporter</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td></tr>
+    <tr><td class="lv">L1</td><td data-en="Write files in the local repo">Écrire dans le repo local</td><td class="no">–</td><td class="yes">●</td><td class="yes">●</td></tr>
+    <tr><td class="lv">L2</td><td data-en="Commit and push — gated by tests">Committer et pousser — gate : les tests</td><td class="no">–</td><td class="yes">●</td><td class="yes">●</td></tr>
+    <tr><td class="lv">L3</td><td data-en="Deploy (SSH, LXC) and verify — gate: healthz">Déployer (SSH, LXC) et vérifier — gate : healthz</td><td class="no">–</td><td class="yes">●</td><td class="yes">●</td></tr>
+    <tr><td class="lv">L4</td><td data-en="Publish: tag, release, announcement">Publier : tag, release, annonce</td><td class="no">–</td><td class="no">–</td><td class="yes">●</td></tr>
+  </table>
+  <p style="font-size:17px; color:var(--text); margin-top:18px; line-height:1.45;" data-en="Each level is <strong style=&quot;color:var(--gb-white);&quot;>earned with a gate</strong>: tests before the commit, healthz before the end of a deploy, the human before anything public. An agent that fails a gate does not go up.">Chaque niveau se <strong style="color:var(--gb-white);">gagne avec un gate</strong> : les tests avant le commit, healthz avant la fin d'un déploiement, l'humain avant tout ce qui est public. Un agent qui rate un gate ne monte pas.</p>
+  <aside class="notes-src" data-en="Formalizing what was already being done: children stop at L0 (they deliver a report), the orchestrator goes to L3 (it deploys and verifies), nobody but the human touches L4 (publishing). The driving-levels analogy lands instantly with an AI audience — and what matters is that every level has its verification gate: you do not go up without proof.">Formaliser ce qu'on faisait déjà de fait : les enfants s'arrêtent à L0 (ils rendent un rapport), l'orchestrateur va jusqu'à L3 (il déploie et vérifie), personne sauf l'humain ne touche à L4 (publier). L'analogue des niveaux de conduite parle immédiatement à un public IA — et ce qui compte, c'est que chaque niveau a son gate de vérification : on ne monte pas sans preuve.</aside>
+</section>
+
+<!-- ============ 14. LES OUTILS ============ -->
+<section class="slide" data-title="Les outils">
+  <div class="kicker" data-en="11 — The tool surface">11 — La surface d'outils</div>
+  <h2 data-en="Which tools, <span class=&quot;accent&quot;>for whom</span>">Quels outils, <span class="accent">pour qui</span></h2>
+  <div class="cols">
+    <div class="col">
+      <table class="authtable">
+        <tr><th data-en="Tool">Outil</th><th data-en="Child">Enfant</th><th data-en="Orch.">Orch.</th><th data-en="Human">Humain</th><th data-en="Role">Rôle</th></tr>
+        <tr><td class="lv">git</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td data-en="read the repos, the diffs">lire les repos, les diffs</td></tr>
+        <tr><td class="lv">gh CLI</td><td class="no">–</td><td class="yes">●</td><td class="yes">●</td><td data-en="workflows, releases, dispatch">workflows, releases, dispatch</td></tr>
+        <tr><td class="lv">SSH</td><td class="no">–</td><td class="yes">●</td><td class="yes">●</td><td data-en="deploy to the LXC, verify">déployer sur le LXC, vérifier</td></tr>
+        <tr><td class="lv">adb</td><td class="no">–</td><td class="yes">●</td><td class="yes">●</td><td data-en="phone: install, tap, reports">téléphone : installer, taper, rapports</td></tr>
+        <tr><td class="lv">keepassxc-cli</td><td class="no">–</td><td class="yes">●</td><td class="yes">●</td><td data-en="secrets — values never displayed">secrets — valeurs jamais affichées</td></tr>
+        <tr><td class="lv">curl</td><td class="no">–</td><td class="yes">●</td><td class="yes">●</td><td data-en="healthz, exports">healthz, exports</td></tr>
+      </table>
+    </div>
+    <div class="col" style="flex:0 0 400px;">
+      <div class="card">
+        <h3 data-en="The workshop">L'atelier</h3>
+        <p data-en="<strong>Proxmox</strong> self-hosted (the collector on an LXC) · <strong>VS Code as a server</strong> · the <strong>Mistral API</strong> powers the agents · the phone over <strong>wireless adb</strong>. No paid external service — the code never leaves the house."><strong>Proxmox</strong> auto-hébergé (le collecteur sur un LXC) · <strong>VS Code en serveur</strong> · l'<strong>API Mistral</strong> alimente les agents · le téléphone en <strong>adb sans fil</strong>. Pas de service externe payant — le code ne quitte pas la maison.</p>
+      </div>
+      <div class="mono" style="font-size:16px; line-height:1.9; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px;" data-en="./update-phone.ps1<br><span style=&quot;color:var(--dmg)&quot;&gt; build ... install -r ... ok</span><br>request → code → push<br><span style=&quot;color:var(--dmg)&quot;&gt; CI green, signed APK</span>">
+        ./update-phone.ps1<br>
+        <span style="color:var(--dmg)">&gt; build ... install -r ... ok</span><br>
+        demande → code → push<br>
+        <span style="color:var(--dmg)">&gt; CI verte, APK signé</span>
+      </div>
+    </div>
+  </div>
+  <aside class="notes-src" data-en="The tool matrix: children read, the orchestrator acts, the human arbitrates. The vault: the orchestrator can open the KeePassXC base with the key file, pull a token for CI — never display it in the transcript, and keep the registry current. The workshop: everything is self-hosted; the infrastructure behind this talk is one Proxmox VM and a phone.">La matrice outils : l'enfant lit, l'orchestrateur agit, l'humain arbitre. Le coffre : l'orchestrateur sait ouvrir la base KeePassXC avec le fichier-clé, en tirer un token pour la CI — sans jamais l'afficher dans le transcript, et en tenant le registre à jour. L'atelier : tout est auto-hébergé ; l'infrastructure derrière ce talk, c'est une VM Proxmox et un téléphone.</aside>
+</section>
+<!-- ============ 15. CI/CD & PIPELINES ============ -->
+<section class="slide" data-title="CI/CD et beta">
+  <div class="kicker" data-en="12 — CI/CD &amp; pipelines">12 — CI/CD &amp; pipelines</div>
+  <h2 data-en="Machines talking to <span class=&quot;accent&quot;>machines</span>">Des machines qui parlent aux <span class="accent">machines</span></h2>
+  <div class="cols">
+    <div class="col">
+      <ul class="list">
+        <li data-en="<code>v*</code> tag on GitHub → Actions builds, <strong>signs</strong> and publishes the APK + the Release. CI refuses to debug-sign when secrets are missing.">Tag <code>v*</code> sur GitHub → Actions construit, <strong>signe</strong> et publie l'APK + la Release. La CI refuse de signer en debug si les secrets manquent.</li>
+        <li data-en="<code>beta</code> branch → signed pre-release with its own version (<code>1.9.5-beta.1</code>).">Branche <code>beta</code> → pre-release signée avec sa propre version (<code>1.9.5-beta.1</code>).</li>
+        <li data-en="Pre-releases are <strong>invisible to the stable channel</strong>: <code>releases/latest</code> ignores them natively.">Les pre-releases sont <strong>invisibles du canal stable</strong> : <code>releases/latest</code> les ignore nativement.</li>
+        <li data-en="Before every announcement: a <strong>full verification loop</strong> — build, tests, deployment, phone, security — recorded in the journal.">Avant chaque annonce : une <strong>boucle de vérification complète</strong> — build, tests, déploiement, téléphone, sécurité — consignée dans le journal.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3 data-en="The machine-to-machine pipelines">Les pipelines machine-machine</h3>
+        <p data-en="Three weekly CI syncs (app palettes → design ①, design → deck ④, collector → deck ⑥) and the release dispatch to mirror tags (⑦ — secret pending). No human pushes those.">Trois syncs CI hebdo (palettes app → design ①, design → deck ④, collecteur → deck ⑥) et le dispatch des releases vers les tags miroir (⑦ — secret en attente). Aucun humain ne pousse ça.</p>
+      </div>
+      <div class="card">
+        <h3 data-en="The app updates itself">L'app se met à jour toute seule</h3>
+        <p data-en="A plain GET on releases/latest at launch, numeric comparison, disabled on stores — and adoption is measured: offered / accepted / dismissed.">Un simple GET sur releases/latest au lancement, comparaison numérique, désactivée sur les stores — et l'adoption est mesurée : proposée / acceptée / fermée.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes-src" data-en="CI produces the binaries, not the agent: the decision to push the tag stays human. Rigor note: loop #5 wrote no code; it verified everything before the announcement. That is a solo project's CI/CD chain: nobody else to catch the regression.">La CI produit les binaires, pas l'agent : la décision de pousser le tag reste humaine. Point de rigueur : la boucle #5 n'a rien codé ; elle a tout vérifié avant l'annonce. C'est ça, une chaîne CI/CD de projet solo : personne d'autre pour attraper la régression.</aside>
+</section>
+
+<!-- ============ 16. BOUCLES NOCTURNES ============ -->
+<section class="slide" data-title="Boucles nocturnes">
+  <div class="kicker" data-en="13 — Bounded autonomy">13 — Autonomie encadrée</div>
+  <h2 data-en="The nightly loops">Les boucles nocturnes</h2>
   <ul class="list">
-    <li data-en="Without a cartridge at hand, the <strong>phone camera plays the M64282FP</strong> — including the Game Boy exposure register.">Sans cartouche sous la main, la <strong>caméra du téléphone joue le M64282FP</strong> — y compris le registre d'exposition Game Boy.</li>
-    <li data-en="The phone sensor switches to <strong>manual control</strong>: the 1998 register drives the real exposure (10 ms clamp, digital gain beyond, auto fallback if the hardware refuses).">Le capteur du téléphone passe en <strong>contrôle manuel</strong> : le registre 1998 pilote l'exposition réelle (clamp 10 ms, gain numérique au-delà, repli auto si le matériel refuse).</li>
-    <li data-en="Sensitivity ratio <strong>8.0</strong> (back) / <strong>4.0</strong> (selfie), adjustable slider, <code>MODEL_BACK_RATIO_OVERRIDES</code>: a ratio measured per phone model.">Ratio de sensibilité <strong>8.0</strong> (dos) / <strong>4.0</strong> (selfie), curseur réglable, <code>MODEL_BACK_RATIO_OVERRIDES</code> : un ratio mesuré par modèle de téléphone.</li>
-    <li data-en="Method: validated on the <strong>simulator first</strong>, on the real hardware after.">Méthode : validé sur le <strong>simulateur d'abord</strong>, sur le vrai matériel ensuite.</li>
-    <li data-en="The bug told in the CHANGELOG: the simulated source rendered in <strong>negative</strong> — inverted tone-0 polarity. Spotted by the human, on the phone.">Le bug raconté dans le CHANGELOG : la source simulée rendait en <strong>négatif</strong> — polarité du ton 0 inversée. Repéré par l'humain sur le téléphone.</li>
+    <li data-en="An autonomous agent, a <strong>backlog derived from the server's real data</strong>, stop rules — and a public journal: <code>loop-journal.md</code>.">Un agent autonome, un <strong>backlog dérivé des données réelles</strong> du serveur, des règles d'arrêt — et un journal public : <code>loop-journal.md</code>.</li>
+    <li data-en="Each iteration: observation → fix → <strong>verification</strong> (build + tests + deployment + APK reinstalled on the phone) → measured time: <strong>5 to 25 minutes</strong>.">Chaque itération : constat → correctif → <strong>vérification</strong> (build + tests + déploiement + APK réinstallé sur le téléphone) → temps constaté : <strong>5 à 25 minutes</strong>.</li>
+    <li data-en="Iterations that refuse to touch code when it is not justified: &quot;backlog says fix if confirmed — not confirmed, no change&quot;.">Itérations qui refusent de toucher au code quand ce n'est pas justifié : « backlog dit corriger si confirmé — non confirmé, aucun changement ».</li>
+    <li data-en="Incidents are recorded, not hidden: an exit code read behind a <code>pipe</code> → commit landed on red tests → <strong>fixed, lesson noted</strong> (&quot;filter the build verdict before chaining&quot;).">Les incidents sont consignés, pas cachés : un exit code lu derrière un <code>pipe</code> → commit parti sur tests rouges → <strong>corrigé, leçon notée</strong> (« filtrer le verdict du build avant d'enchaîner »).</li>
+    <li data-en="CI lesson, recorded in lessons.md: never reference secrets in a GitHub Actions <code>if</code> — go through the job's <code>env</code>.">Leçon CI, notée dans lessons.md : jamais de secret dans un <code>if</code> GitHub Actions — on passe par l'<code>env</code> du job.</li>
+    <li data-en="Absolute rule: <strong>the agent never publishes</strong>. The release tag stays with the human.">Règle absolue : <strong>l'agent ne publie jamais</strong>. Le tag de release reste à l'humain.</li>
   </ul>
-  <aside class="notes-src" data-en="The simulator serves everyone: the user without a reader (the app works without a cartridge), the agent (test without hardware), and the data (measuring the sensitivity ratio per model, impossible on a single 1998 sensor). The negative bug reminds that the human stays the final tester: I saw it on the phone screen.">Le simulateur sert tout le monde : l'utilisateur sans lecteur (l'app marche sans cartouche), l'agent (tester sans matériel), et la donnée (mesurer le ratio de sensibilité par modèle, impossible sur un seul capteur de 1998). Le bug du négatif rappelle que l'humain reste le testeur final : je l'ai vu sur l'écran du téléphone.</aside>
+  <aside class="notes-src" data-en="The heart of the feedback: autonomy yes, but bounded. The agent derives its own backlog from the server data, stops when the backlog is empty, documents its failures (the pipe incident, the grep that matched BUILD FAILED) and leaves the publishing decision to the human. Five loops recorded, no iteration left in failure.">Le cœur du retour d'expérience : autonomie oui, mais encadrée. L'agent dérive son propre backlog des données du serveur, s'arrête quand le backlog est vide, documente ses échecs (l'incident du pipe, le grep qui matchait BUILD FAILED) et laisse la décision de publication à l'humain. Cinq boucles consignées, aucune itération laissée en échec.</aside>
 </section>
 
-<!-- ============ 14. 09 METRIQUES ============ -->
+<!-- ============ 17. CAS CONCRET : VAGUE 2 ============ -->
+<section class="slide" data-title="Cas concret">
+  <div class="kicker" data-en="14 — Case study">14 — Cas concret</div>
+  <h2 data-en="Admin wave 2: <span class=&quot;accent&quot;>the score</span>">La vague 2 de l'admin : <span class="accent">le bilan</span></h2>
+  <div class="bigstat compact">
+    <div class="stat"><div class="n">1</div><div class="l" data-en="child agent (w2-ecrans) — one axis">agent enfant (w2-ecrans) — un seul axe</div></div>
+    <div class="stat"><div class="n">67/67</div><div class="l" data-en="pytest, re-verified by the orchestrator">pytest, revérifiés par l'orchestrateur</div></div>
+    <div class="stat"><div class="n">+699/−306</div><div class="l" data-en="lines — delivered, assembled, committed">lignes — livrées, assemblées, committées</div></div>
+    <div class="stat"><div class="n">200</div><div class="l" data-en="healthz after the SSH deploy — 401 without auth">healthz après le déploiement SSH — 401 sans auth</div></div>
+    <div class="stat"><div class="n">1</div><div class="l" data-en="contract updated in the knowledge (n° 11)">contrat mis à jour dans la knowledge (n° 11)</div></div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <div class="card" style="margin-bottom:14px;">
+        <h3 data-en="What the child agent delivered">Ce que l'agent enfant a livré</h3>
+        <p data-en="/admin/photos re-charted client-side with GBCharts (server SVG retired, business panels kept), report page and three lists at deck look, FR/EN everywhere, /admin/api/hourly gains an hours parameter — the 7-day sparkline is back.">/admin/photos re-charté côté client en GBCharts (SVG serveur retiré, panneaux métier conservés), page rapport et trois listes au look deck, FR/EN partout, /admin/api/hourly gagne un paramètre hours — la sparkline 7 jours est de retour.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="margin-bottom:14px;">
+        <h3 data-en="What the orchestrator verified">Ce que l'orchestrateur a vérifié</h3>
+        <p data-en="67/67 pytest re-run, commit and push, tar-pipe over SSH → update-collector.sh, healthz 200, 401 without auth — then contract 11 updated in docs/architecture.md and pushed to the knowledge repo.">67/67 pytest relancés, commit et push, tar-pipe en SSH → update-collector.sh, healthz 200, 401 sans auth — puis contrat 11 mis à jour dans docs/architecture.md et poussé dans le repo knowledge.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes-src" data-en="The numbered example from the night before: one child agent, one axis, one deliverable — and an orchestrator that does not trust: it re-runs the tests itself, deploys, checks healthz and the 401 without auth, then updates the documentation. This is the previous slide's loop with the real numbers. The commit exists, the contract is in the knowledge — every number here is checkable.">L'exemple chiffré de la veille : un agent enfant, un axe, un livrable — et un orchestrateur qui ne fait pas confiance : il relance les tests lui-même, déploie, vérifie healthz et le 401 sans auth, puis met la documentation à jour. C'est la boucle de la slide précédente, avec les vrais nombres. Le commit existe, le contrat est dans la knowledge — chaque chiffre de cette slide est vérifiable.</aside>
+</section>
+<!-- ============ 18. PALETTES (contrat 4 en direct) ============ -->
+<section class="slide" data-title="Palettes">
+  <div class="kicker" data-en="15 — Contract ④, live">15 — Le contrat ④ en direct</div>
+  <h2 data-en="Click a palette: <span class=&quot;accent&quot;>everything changes</span>, photos included">Cliquez une palette : <span class="accent">tout change</span>, photos comprises</h2>
+  <div class="cols">
+    <div class="col" style="flex:0 0 400px; display:flex; flex-direction:column; justify-content:center;">
+      <img class="shot" src="img/palettes.png" alt="Écran palettes de l'app" data-en-alt="The app's palettes screen">
+      <div class="cap" data-en="The app's palettes screen — carousel, search, names">L'écran palettes de l'app — carousel, recherche, noms</div>
+    </div>
+    <div class="col">
+      <p style="font-size:18px; color:var(--text); margin-bottom:14px; line-height:1.45;" data-en="The app's <strong style=&quot;color:var(--gb-white);&quot;>57 base palettes</strong>, extracted as-is from <code>res/raw/palettes.json</code> — then delivered to this deck every week by CI: contract ④, live. The presentation uses the same principle as the gallery: four colors, a whole theme — <strong style=&quot;color:var(--gb-white);&quot;>and the photos on the slides re-palette live</strong>, like in the app. Current choice: <span id=&quot;pal-active&quot; class=&quot;mono&quot;>default theme</span>">
+        Les <strong style="color:var(--gb-white);">57 palettes de base de l'application</strong>, extraites telles quelles de
+        <code>res/raw/palettes.json</code> — puis livrées à ce deck chaque semaine par la CI : le contrat ④, en direct. La présentation utilise le même principe que la galerie :
+        quatre couleurs, un thème entier — <strong style="color:var(--gb-white);">et les photos des slides
+        se re-palettent en direct</strong>, comme dans l'app.
+        Choix actuel : <span id="pal-active" class="mono">thème par défaut</span>
+      </p>
+      <div id="paletteGrid" class="palgrid"></div>
+    </div>
+  </div>
+  <aside class="notes-src" data-en="Interactive touch: these are the app's real palettes, extracted from res/raw/palettes.json. Clicking recolors the presentation AND the Game Boy photos shown — exactly like the gallery recolors a photo. Guaranteed effect on stage: let the audience pick, then keep going inside their palette.">Touche interactive : ces palettes sont les vraies de l'app, extraites de res/raw/palettes.json. Cliquer recolore la présentation ET les photos Game Boy affichees — exactement comme la galerie recolore une photo. Effet garanti en conf : laissez le public choisir, puis continuez dedans.</aside>
+</section>
+
+<!-- ============ 19. TELEMETRIE OPT-IN ============ -->
 <section class="slide" data-title="Métriques">
-  <div class="kicker" data-en="10 — Measure to decide">10 — Mesurer pour décider</div>
+  <div class="kicker" data-en="16 — Measure to decide">16 — Mesurer pour décider</div>
   <h2 data-en="An <span class=&quot;accent&quot;>opt-in</span> telemetry, serving decisions">Une télémétrie <span class="accent">opt-in</span>, au service des choix</h2>
   <div class="cols">
     <div class="col">
@@ -567,9 +777,9 @@
   <aside class="notes-src" data-en="Two strong ideas: (1) telemetry is a contract with the user (opt-in, clear explanation, opt-out that wipes the queue); (2) the data is not for bragging but for deciding: button order, per-model ratios, who to ping after a release.">Deux idées fortes : (1) la télémétrie est un contrat avec l'utilisateur (opt-in, explication claire, désactivation qui efface la file) ; (2) la donnée ne sert pas à se vanter mais à décider : ordre des boutons, ratios par modèle, qui relancer après une release.</aside>
 </section>
 
-<!-- ============ 11. Tableau de bord : données réelles ============ -->
+<!-- ============ 20. TABLEAU DE BORD ============ -->
 <section class="slide" id="dash" data-title="Tableau de bord">
-  <div class="kicker" data-en="11 — The dashboard, for real">11 — Le tableau de bord, en vrai</div>
+  <div class="kicker" data-en="17 — The dashboard, for real">17 — Le tableau de bord, en vrai</div>
   <h2 data-en="Two days of beta, <span class=&quot;accent&quot;>real</span> numbers">Deux jours de bêta, des chiffres <span class="accent">réels</span></h2>
   <div class="bigstat compact" id="t-stats"></div>
   <div class="cols">
@@ -600,9 +810,9 @@
   <aside class="notes-src" data-en="100% real-data slide: export of the collector database (/admin/export/database), aggregates extracted by tools/extract_telemetry.py, rendered by js/gbcharts.js — the same chart library as the admin pages, in SVG, re-skinned by the palette selector. Key numbers: <span id=&quot;t-note-photos&quot;>–</span> photos, <span id=&quot;t-note-events&quot;>–</span> events, <span id=&quot;t-note-installs&quot;>–</span> installations, <span id=&quot;t-note-versions&quot;>–</span> versions in <span id=&quot;t-note-days&quot;>–</span> days. The back/front ratio (<span id=&quot;t-note-back&quot;>–</span> vs <span id=&quot;t-note-front&quot;>–</span>) is the concrete example of a technical decision made from measurement, not intuition.">Slide 100 % données réelles : export de la base du collecteur (/admin/export/database), agrégats extraits par tools/extract_telemetry.py et rendus par js/gbcharts.js — la même lib de graphiques que les pages admin, en SVG, re-skinnée par le sélecteur de palettes. Chiffres clés : <span id="t-note-photos">–</span> photos, <span id="t-note-events">–</span> événements, <span id="t-note-installs">–</span> installations, <span id="t-note-versions">–</span> versions en <span id="t-note-days">–</span> jours. Le ratio arrière/avant (<span id="t-note-back">–</span> contre <span id="t-note-front">–</span>) est l'exemple concret d'une décision technique prise sur mesure et non sur intuition.</aside>
 </section>
 
-<!-- ============ 11b. ANALYSE D'IMAGES (page admin Photo analysis) ============ -->
+<!-- ============ 21. ANALYSE D'IMAGES ============ -->
 <section class="slide" id="photoanalysis" data-title="Analyse d'images">
-  <div class="kicker" data-en="12 — Image analysis">12 — L'analyse d'images</div>
+  <div class="kicker" data-en="18 — Image analysis">18 — L'analyse d'images</div>
   <h2 data-en="Every photo, <span class=&quot;accent&quot;>dissected</span> pixel by pixel">Chaque photo, <span class="accent">disséquée</span> pixel par pixel</h2>
   <div class="cols">
     <div class="col">
@@ -631,131 +841,36 @@
   <aside class="notes-src" data-en="The scientific interest: every captured photo is analyzed — brightness on 16 bands, contrast, entropy, and the share of the four sensor values. The admin page compares torch on/off as two populations. Same chart library as this slide (gbcharts, SVG): the collector is not a vanity dashboard, it is an instrument panel — and the measurements drive the decisions (the lens ratio became a per-model constant).">L'intérêt scientifique : chaque photo capturée est analysée — luminosité sur 16 bandes, contraste, entropie, et la part des quatre valeurs du capteur. La page admin compare torche allumée/éteinte comme deux populations. Même lib de graphiques que cette slide (gbcharts, SVG) : le collecteur n'est pas un tableau de vanité, c'est un pupitre d'instruments — et la mesure décide (le ratio par lentille est devenu une constante par modèle).</aside>
 </section>
 
-<!-- ============ 15. 10 CI/CD ============ -->
-<section class="slide" data-title="CI/CD et beta">
-  <div class="kicker" data-en="13 — Distribution">13 — Diffusion</div>
-  <h2 data-en="CI/CD and the <span class=&quot;accent&quot;>beta</span> channel">CI/CD et canal <span class="accent">beta</span></h2>
-  <div class="cols">
+<!-- ============ 22. LES COÛTS ============ -->
+<section class="slide" data-title="Les coûts">
+  <div class="kicker" data-en="19 — The costs">19 — Les coûts</div>
+  <h2 data-en="Copilot versus Mistral: <span class=&quot;accent&quot;>the real balance sheet</span>">Copilot contre Mistral : <span class="accent">le vrai bilan</span></h2>
+  <div class="bigstat compact">
+    <div class="stat"><div class="n">≈ 40 €</div><div class="l" data-en="Copilot credits, to reach video">crédits Copilot, pour arriver jusqu'à la vidéo</div></div>
+    <div class="stat"><div class="n">0 €</div><div class="l" data-en="paid infrastructure — local Proxmox, code at home">d'infrastructure payante — Proxmox local, le code à la maison</div></div>
+    <div class="stat"><div class="n">5-25</div><div class="l" data-en="minutes per verified nightly iteration">minutes par itération nocturne vérifiée</div></div>
+    <div class="stat"><div class="n">1000s</div><div class="l" data-en="questions asked — with a token balance tracked daily">de questions posées — solde de tokens suivi chaque jour</div></div>
+  </div>
+  <div class="cols" style="margin-top:4px;">
     <div class="col">
       <ul class="list">
-        <li data-en="<code>v*</code> tag on GitHub → Actions builds, <strong>signs</strong> and publishes the APK + the Release. CI refuses to debug-sign when secrets are missing.">Tag <code>v*</code> sur GitHub → Actions construit, <strong>signe</strong> et publie l'APK + la Release. La CI refuse de signer en debug si les secrets manquent.</li>
-        <li data-en="<code>beta</code> branch → signed pre-release with its own version (<code>1.9.5-beta.1</code>).">Branche <code>beta</code> → pre-release signée avec sa propre version (<code>1.9.5-beta.1</code>).</li>
-        <li data-en="Pre-releases are <strong>invisible to the stable channel</strong>: <code>releases/latest</code> ignores them natively.">Les pre-releases sont <strong>invisibles du canal stable</strong> : <code>releases/latest</code> les ignore nativement.</li>
-        <li data-en="Before every announcement: a <strong>full verification loop</strong> — build, tests, deployment, phone, security — recorded in the journal.">Avant chaque annonce : une <strong>boucle de vérification complète</strong> — build, tests, déploiement, téléphone, sécurité — consignée dans le journal.</li>
+        <li data-en="Two conversations changed everything: <strong>Léo Rouzic</strong> (watch the question / token ratio) and <strong>Lesserkuma</strong> (embed your whole repo in the agent's context).">Deux discussions ont tout changé : <strong>Léo Rouzic</strong> (regarder le ratio question posée / tokens) et <strong>Lesserkuma</strong> (embarquer tout son repo dans le contexte de l'agent).</li>
+        <li data-en="Since then, Mistral: slower, but <strong>cleaner</strong> — atomic commits, documentation kept up, code reread before it lands.">Depuis, Mistral : moins rapide, mais <strong>plus propre</strong> — commits atomiques, documentation tenue, code relu avant d'atterrir.</li>
+        <li data-en="The token balance becomes a reflex: you aim, you size, you don't drown the agent — and quality wins.">Le solde de tokens devient un réflexe : on cible, on dimensionne, on ne noie pas l'agent — et la qualité gagne.</li>
       </ul>
     </div>
-    <div class="col">
+    <div class="col" style="flex:0 0 440px;">
       <div class="card">
-        <h3 data-en="The release freeze, in 8 checks">Le gel de release, en 8 contrôles</h3>
-        <p data-en="Clean repo · APK 1.9.2/42 · 38 green server tests · service online (healthz) · version installed on the phone checked via <code>dumpsys</code> · secrets absent from the repo.">Dépôt propre · APK 1.9.2/42 · 38 tests serveur verts · service en ligne (healthz) · version installée sur le téléphone vérifiée au <code>dumpsys</code> · secrets absents du dépôt.</p>
-      </div>
-      <div class="card">
-        <h3 data-en="v1.9.2 release">Publication v1.9.2</h3>
-        <p data-en="Tag pushed → green run → signed <strong>14.4 MB</strong> APK verified on download. Then the Discord announcement.">Tag poussé → run vert → APK signé de <strong>14,4 Mo</strong> vérifié en téléchargement. Puis l'annonce Discord.</p>
+        <h3 data-en="The method, in one line">La méthode, en une ligne</h3>
+        <p data-en="A well-sized question to an agent equipped with rules and knowledge costs less — and lands better — than one big vague prompt.">Une question bien dimensionnée à un agent outillé de règles et de knowledge coûte moins — et atterrit mieux — qu'un gros prompt vague.</p>
       </div>
     </div>
   </div>
-  <aside class="notes-src" data-en="CI produces the binaries, not the agent: the decision to push the tag stays human. Rigor note: loop #5 wrote no code; it verified everything before the announcement. That is a solo project's CI/CD chain: nobody else to catch the regression.">La CI produit les binaires, pas l'agent : la décision de pousser le tag reste humaine. Point de rigueur : la boucle #5 n'a rien codé ; elle a tout vérifié avant l'annonce. C'est ça, une chaîne CI/CD de projet solo : personne d'autre pour attraper la régression.</aside>
+  <aside class="notes-src" data-en="The personal moment: the 40 euros of Copilot, the trigger that came from two conversations. Lesserkuma is the FlashGBX developer who helps me on the GBxCart protocol; Léo Rouzic pointed me at the real cost of tokens. Since then, Mistral: the relative slowness is real, but what comes out is cleaner — and on a project shipped to real users, cleanliness beats speed. Tracking the balance changes how you ask: you aim, you size, you don't drown the agent.">Le moment personnel : les 40 euros de Copilot, le déclic venu de deux discussions. Lesserkuma est le développeur de FlashGBX qui m'aide sur le protocole GBxCart ; Léo Rouzic m'a orienté sur le coût réel des tokens. Depuis, Mistral : la lenteur relative est réelle, mais ce qui sort est plus propre — et sur un projet diffusé à de vrais utilisateurs, la propreté vaut plus que la vitesse. Le suivi du solde change la manière de questionner : on cible, on dimensionne, on ne noie pas l'agent.</aside>
 </section>
-
-<!-- ============ 16. 11 MISE A JOUR ============ -->
-<section class="slide" data-title="Mise à jour auto">
-  <div class="kicker" data-en="14 — Closed loop">14 — Boucle fermée</div>
-  <h2 data-en="The app updates <span class=&quot;accent&quot;>itself</span>">L'application se met à jour <span class="accent">toute seule</span></h2>
-  <ul class="list">
-    <li data-en="At launch (at most once an hour): a plain <strong>public GET</strong> on the GitHub <code>releases/latest</code> API — nothing sent, nothing silently downloaded.">Au lancement (au plus une fois par heure) : simple <strong>GET public</strong> sur l'API GitHub <code>releases/latest</code> — rien n'est envoyé, rien n'est téléchargé en silence.</li>
-    <li data-en="<strong>Numeric</strong> version comparison: <code>1.10.0 &gt; 1.9.9</code>, 4-segment hotfixes handled.">Comparaison <strong>numérique</strong> des versions : <code>1.10.0 &gt; 1.9.9</code>, hotfix à 4 segments gérés.</li>
-    <li data-en="Play Store / F-Droid installs detected → check <strong>disabled</strong> (store policies).">Installations Play Store / F-Droid détectées → vérification <strong>désactivée</strong> (politique des stores).</li>
-    <li data-en="A dialog offers the signed APK; adoption is <strong>measured</strong>: <code>update_offered / accepted / dismissed</code>.">Un dialogue propose l'APK signé ; l'adoption est <strong>mesurée</strong> : <code>update_offered / accepted / dismissed</code>.</li>
-    <li data-en="Sideloaded copies (Discord, GitHub) no longer depend on the luck of announcements.">Les copies sideloadées (Discord, GitHub) ne dépendent plus du hasard des annonces.</li>
-  </ul>
-  <aside class="notes-src" data-en="The concrete problem: users install the APK outside stores; before this mechanism, updating depended on the luck of Discord announcements. The checker is polite: silent offline, one dialog per process, disabled on stores.">Le problème concret : les utilisateurs installent l'APK hors store ; avant ce mécanisme, la mise à jour dépendait du hasard des annonces Discord. Le checker est poli : silencieux hors ligne, un dialogue par process, désactivé sur les stores.</aside>
-</section>
-
-<!-- ============ 17. 12 ATELIER ============ -->
-<section class="slide" data-title="L'atelier">
-  <div class="kicker" data-en="15 — The workshop">15 — L'atelier</div>
-  <h2 data-en="Local Proxmox, server VS Code, Mistral API">Proxmox local, VS Code serveur, API Mistral</h2>
-  <div class="cols">
-    <div class="col">
-      <ul class="list">
-        <li data-en="A self-hosted <strong>Proxmox</strong> VM: the development environment depends on no cloud.">Une VM <strong>Proxmox</strong> auto-hébergée : l'environnement de développement ne dépend d'aucun cloud.</li>
-        <li data-en="<strong>VS Code as a server</strong>: code from any screen, the session never dies."><strong>VS Code en serveur</strong> : coder depuis n'importe quel écran, la session ne meurt jamais.</li>
-        <li data-en="The <strong>Mistral API</strong> powers the agents; the repo, the CI and the releases stay on GitHub.">L'<strong>API Mistral</strong> alimente les agents ; le dépôt, la CI et les releases restent sur GitHub.</li>
-        <li data-en="The phone next to it, over <strong>wireless adb</strong>: build → install → test in one command.">Le téléphone à côté, en <strong>adb sans fil</strong> : build → install → test en une commande.</li>
-      </ul>
-    </div>
-    <div class="col" style="flex:0 0 430px; display:flex; align-items:center; justify-content:center;">
-      <div style="text-align:center;">
-        <div class="gbstrip" style="width:280px; margin:0 auto 24px auto;"><span></span><span></span><span></span><span></span></div>
-        <div class="mono" style="font-size:19px; line-height:2; color:var(--text);" data-en="./update-phone.ps1<br><span style=&quot;color:var(--dmg)&quot;&gt; build ... install -r ... ok</span><br>discussion → code → push<br><span style=&quot;color:var(--dmg)&quot;&gt; CI green, signed APK</span>">
-          ./update-phone.ps1<br>
-          <span style="color:var(--dmg)">&gt; build ... install -r ... ok</span><br>
-          discussion → code → push<br>
-          <span style="color:var(--dmg)">&gt; CI verte, APK signé</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <aside class="notes-src" data-en="The infrastructure behind this talk: everything you have seen runs on this. A local VM, a VS Code server, the Mistral API for the agents, GitHub for CI and distribution, and the phone over wireless adb to close the test loop in seconds. No paid external service, the code never leaves the house.">L'infrastructure du retour d'expérience : tout ce que vous avez vu tourne là-dessus. Une VM locale, un serveur VS Code, l'API Mistral pour les agents, GitHub pour la CI et la diffusion, et le téléphone en adb sans fil pour boucler le test en secondes. Pas de service externe payant, le code ne quitte pas la maison.</aside>
-</section>
-
-<!-- ============ 18. 13 DE COPILOT A MISTRAL ============ -->
-<section class="slide" data-title="De Copilot à Mistral">
-  <div class="kicker" data-en="16 — The real feedback">16 — Le vrai retour d'expérience</div>
-  <h2 data-en="From Copilot to Mistral">De Copilot à Mistral</h2>
-  <ul class="list">
-    <li data-en="Like everyone, I started by <strong>prompting Copilot</strong> — then I bought credits.">Comme tout le monde, j'ai commencé par <strong>prompter Copilot</strong> — puis j'ai acheté des crédits.</li>
-    <li data-en="Result: <strong>≈ €40</strong> spent to get as far as video, plus a bit of automatic mode.">Résultat : <strong>≈ 40 €</strong> dépensés pour arriver jusqu'à la vidéo, et un peu de mode automatique.</li>
-    <li data-en="Then two conversations changed everything — thanks to <strong>Lesserkuma</strong> and <strong><a href=&quot;https://github.com/Morkaning&quot; target=&quot;_blank&quot; style=&quot;color:var(--dmg); text-decoration:underline;&quot;>Léo Rouzic</a></strong> for their ideas — and I switched to <strong>Mistral</strong>.">Puis deux discussions ont tout changé — merci à <strong>Lesserkuma</strong> et <strong><a href="https://github.com/Morkaning" target="_blank" style="color:var(--dmg); text-decoration:underline;">Léo Rouzic</a></strong> pour leurs idées — et j'ai basculé sur <strong>Mistral</strong>.</li>
-  </ul>
-  <div class="cols" style="margin-top:8px;">
-    <div class="col">
-      <div class="card">
-        <h3 data-en="Léo's advice">Le conseil de Léo</h3>
-        <p data-en="Watch the <strong>questions asked / token count and size ratio</strong>: what matters is not only the answer, it's what it costs.">Regarder le <strong>ratio question posée / taille et nombre de tokens</strong> : ce qui compte n'est pas seulement la réponse, c'est ce qu'elle coûte.</p>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card">
-        <h3 data-en="Lesserkuma's advice">Le conseil de Lesserkuma</h3>
-        <p data-en="<strong>Embed your whole GitHub repo in the agent's context</strong>: the repository extraction and summary were transferred into Mistral knowledge."><strong>Embarquer tout son repo GitHub dans le contexte</strong> de l'agent : l'extraction et le résumé du dépôt ont été transférés dans la knowledge Mistral.</p>
-      </div>
-    </div>
-  </div>
-  <aside class="notes-src" data-en="The most personal moment of the talk: the 40 euros of Copilot, the trigger that came from two conversations. Lesserkuma is the FlashGBX developer who helps me on the GBxCart protocol; Léo Rouzic (github.com/Morkaning) pointed me at the real cost of tokens. These two pieces of advice still structure how I work with the API.">Le moment le plus personnel du talk : les 40 euros de Copilot, le déclic venu de deux discussions. Lesserkuma est le développeur de FlashGBX qui m'aide sur le protocole GBxCart ; Léo Rouzic (github.com/Morkaning) m'a orienté sur le coût réel des tokens. Ces deux conseils structurent encore ma façon de travailler avec l'API.</aside>
-</section>
-
-<!-- ============ 19. 14 VIBE AU QUOTIDIEN ============ -->
-<section class="slide" data-title="Vibe au quotidien">
-  <div class="kicker" data-en="17 — The real feedback">17 — Le vrai retour d'expérience</div>
-  <h2 data-en="Mistral Vibe: slower, <span class=&quot;accent&quot;>cleaner</span>">Mistral Vibe : moins rapide, <span class="accent">plus propre</span></h2>
-  <ul class="list">
-    <li data-en="<strong>Thousands of questions asked</strong> — and answers that hold up over time.">Des <strong>milliers de questions posées</strong> — et des réponses qui tiennent la distance.</li>
-    <li data-en="Slower than Copilot, but <strong>cleaner</strong>: atomic commits, documentation kept up, code reread before it lands.">Moins rapide que Copilot, mais <strong>plus propre</strong> : commits atomiques, documentation tenue, code relu avant d'atterrir.</li>
-    <li data-en="Managing the API's <strong>token balance</strong> becomes a reflex: you learn to ask well-sized questions — Léo's advice, applied daily.">La <strong>gestion du solde de tokens</strong> de l'API devient un réflexe : on apprend à poser des questions bien dimensionnées — le conseil de Léo, appliqué chaque jour.</li>
-    <li data-en="Lesserkuma's advice, applied too: the repo extraction and summary are transferred into <strong>Mistral knowledge</strong> — the <code>docs/knowledge/</code> base all the project's agents read.">Le conseil de Lesserkuma, appliqué aussi : l'extraction et le résumé du repo sont transférés dans la <strong>knowledge Mistral</strong> — la base <code>docs/knowledge/</code> que lisent tous les agents du projet.</li>
-  </ul>
-  <aside class="notes-src" data-en="The heart of the feedback: Vibe is a quality service. The relative slowness is real, but what comes out is cleaner — and on a project shipped to real users, cleanliness is worth more than speed. Tracking the token balance changes how you ask questions: you aim, you size, you don't drown the agent.">Le cœur du retour d'expérience : Vibe est un service de qualité. La lenteur relative est réelle, mais ce qui sort est plus propre — et sur un projet diffusé à de vrais utilisateurs, la propreté vaut plus que la vitesse. Le suivi du solde de tokens change la manière de questionner : on cible, on dimensionne, on ne noie pas l'agent.</aside>
-</section>
-
-<!-- ============ 20. 15 BOUCLES NOCTURNES ============ -->
-<section class="slide" data-title="Boucles nocturnes">
-  <div class="kicker" data-en="18 — Bounded autonomy">18 — Autonomie encadrée</div>
-  <h2 data-en="The nightly loops">Les boucles nocturnes</h2>
-  <ul class="list">
-    <li data-en="An autonomous agent, a <strong>backlog derived from the server's real data</strong>, stop rules — and a public journal: <code>loop-journal.md</code>.">Un agent autonome, un <strong>backlog dérivé des données réelles</strong> du serveur, des règles d'arrêt — et un journal public : <code>loop-journal.md</code>.</li>
-    <li data-en="Each iteration: observation → fix → <strong>verification</strong> (build + tests + deployment + APK reinstalled on the phone) → measured time: <strong>5 to 25 minutes</strong>.">Chaque itération : constat → correctif → <strong>vérification</strong> (build + tests + déploiement + APK réinstallé sur le téléphone) → temps constaté : <strong>5 à 25 minutes</strong>.</li>
-    <li data-en="Iterations that refuse to touch code when it is not justified: &quot;backlog says fix if confirmed — not confirmed, no change&quot;.">Itérations qui refusent de toucher au code quand ce n'est pas justifié : « backlog dit corriger si confirmé — non confirmé, aucun changement ».</li>
-    <li data-en="Incidents are recorded, not hidden: an exit code read behind a <code>pipe</code> → commit landed on red tests → <strong>fixed, lesson noted</strong> (&quot;filter the build verdict before chaining&quot;).">Les incidents sont consignés, pas cachés : un exit code lu derrière un <code>pipe</code> → commit parti sur tests rouges → <strong>corrigé, leçon notée</strong> (« filtrer le verdict du build avant d'enchaîner »).</li>
-    <li data-en="Absolute rule: <strong>the agent never publishes</strong>. The release tag stays with the human.">Règle absolue : <strong>l'agent ne publie jamais</strong>. Le tag de release reste à l'humain.</li>
-  </ul>
-  <aside class="notes-src" data-en="The heart of the feedback: autonomy yes, but bounded. The agent derives its own backlog from the server data, stops when the backlog is empty, documents its failures (the pipe incident, the grep that matched BUILD FAILED) and leaves the publishing decision to the human. Five loops recorded, no iteration left in failure.">Le cœur du retour d'expérience : autonomie oui, mais encadrée. L'agent dérive son propre backlog des données du serveur, s'arrête quand le backlog est vide, documente ses échecs (l'incident du pipe, le grep qui matchait BUILD FAILED) et laisse la décision de publication à l'humain. Cinq boucles consignées, aucune itération laissée en échec.</aside>
-</section>
-
-<!-- ============ 21. 16 LE RESULTAT ============ -->
+<!-- ============ 23. LE RESULTAT ============ -->
 <section class="slide" data-title="Le résultat">
-  <div class="kicker" data-en="19 — The result">19 — Le résultat</div>
+  <div class="kicker" data-en="20 — The result">20 — Le résultat</div>
   <h2 data-en="From before to now, in numbers">De avant à maintenant, en chiffres</h2>
   <div class="bigstat compact">
     <div class="stat"><div class="n">315</div><div class="l" data-en="commits in 15 days (peak: 85 in one day)">commits en 15 jours (pic : 85 en une journée)</div></div>
@@ -773,9 +888,9 @@
   <aside class="notes-src" data-en="What the human alone could not have sustained at this pace: some thirty functional releases in twelve days, with tests and doc every time. A crash reported by an external user was fixed the same day (v1.9.4). The four photos tell the same story as the numbers: from late November to this week.">Ce que l'humain seul n'aurait pas tenu à ce rythme : une trentaine de releases fonctionnelles en douze jours, avec tests et doc à chaque fois. Un crash signalé par un utilisateur externe a été corrigé le jour même (v1.9.4). Les quatre photos racontent la même histoire que les chiffres : de fin novembre à cette semaine.</aside>
 </section>
 
-<!-- ============ 22. 17 LECONS ============ -->
+<!-- ============ 24. LECONS ============ -->
 <section class="slide" data-title="Leçons">
-  <div class="kicker" data-en="20 — Takeaways">20 — À retenir</div>
+  <div class="kicker" data-en="21 — Takeaways">21 — À retenir</div>
   <h2 data-en="Lessons learned">Leçons retenues</h2>
   <ul class="list">
     <li data-en="<strong>AI on an existing codebase works if you give it rules</strong> (AGENTS.md) and knowledge (docs/knowledge) — not just a prompt."><strong>L'IA sur un existant fonctionne si on lui donne les règles</strong> (AGENTS.md) et la connaissance (docs/knowledge) — pas juste un prompt.</li>
@@ -789,7 +904,7 @@
   <aside class="notes-src" data-en="One-sentence summary: the agent is a remarkable accelerator, provided the human keeps control of the method and the decisions. The honestly reported incidents in the journal prove the system works: it corrects itself.">Résumé en une phrase : l'agent est un accélérateur remarquable, à condition que l'humain garde la main sur la méthode et les décisions. Les incidents rapportés honnêtement dans le journal prouvent que le système marche : il se corrige lui-même.</aside>
 </section>
 
-<!-- ============ 23. MERCI ============ -->
+<!-- ============ 25. MERCI ============ -->
 <section class="slide" data-title="Merci">
   <div class="titlebox center" style="align-items:center; text-align:center; padding-bottom:150px;">
     <div class="kicker" data-en="Thank you">Merci</div>
@@ -1021,8 +1136,8 @@
     } catch (e) { return "en"; }
   })();
   var TITLES = {
-    fr: "Game Boy Camera + Agents — Retour d'expérience Mistral",
-    en: "Game Boy Camera + Agents — A Mistral feedback report"
+    fr: "Game Boy Camera + Agents — un système agentique en boucle fermée",
+    en: "Game Boy Camera + Agents — an agentic system in a closed loop"
   };
   var DASH = {
     fr: { stats: ["photos capturées", "événements", "installations", "versions vues"], back: "Arrière", front: "Avant", tones: ["Blanc", "Clair", "Sombre", "Noir"] },
